@@ -4,7 +4,8 @@ import type { Database } from './model'
 import { clearPhotos } from './photos'
 import { seedDatabase } from './seed'
 
-const storageKey = 'workshopDatabase'
+// Change the suffix when the stored shape changes, so old demo data is replaced.
+const storageKey = 'workshopDatabaseV2'
 
 // The demo keeps everything in the visitor's browser; tests and browsers without storage fall back to memory.
 const memory = new Map<string, string>()

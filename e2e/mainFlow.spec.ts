@@ -23,6 +23,7 @@ test('mechanic documents and finishes an order, the client reads it without seei
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByLabel('Nome do cliente').fill('Cliente Teste')
   await page.getByLabel('Celular com DDD').fill('(31) 91234-5678')
+  await page.getByLabel('Código de acesso').fill('482913')
   await page.getByLabel('Marca').fill('Fiat')
   await page.getByLabel('Modelo').fill('Pulse')
   await page.getByLabel('Ano').fill('2024')
@@ -64,8 +65,8 @@ test('mechanic documents and finishes an order, the client reads it without seei
   await expect(client).toHaveURL(/\/entrar$/)
 
   await client.goto('/cliente/entrar')
-  await client.getByLabel('Placa do carro').fill('TST1E23')
   await client.getByLabel('Celular com DDD').fill('31912345678')
+  await client.getByLabel('Código de acesso').fill('482913')
   await client.getByRole('button', { name: 'Ver meus serviços' }).click()
   await expect(client.getByRole('link', { name: /Barulho na suspensão/ })).toBeVisible()
 })

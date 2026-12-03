@@ -15,3 +15,8 @@ test('garbage is refused instead of becoming zero', () => {
   expect(itemSchema.safeParse({ description: 'x', kind: 'part', quantity: '1', unitPrice: 'abc', unitCost: '' }).success).toBe(false)
   expect(itemSchema.safeParse({ description: 'x', kind: 'part', quantity: '0', unitPrice: '1', unitCost: '' }).success).toBe(false)
 })
+
+test('a decimal typed where a whole number goes is refused', () => {
+  expect(itemSchema.safeParse({ description: 'Óleo', kind: 'part', quantity: '1.5', unitPrice: '40', unitCost: '' }).success).toBe(false)
+  expect(orderSchema.safeParse({ complaint: 'Freio', mileageKm: '45.5' }).success).toBe(false)
+})

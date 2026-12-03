@@ -5,9 +5,9 @@ import { OrderScreen } from "./OrderScreen";
 
 export const metadata: Metadata = { title: "Ordem de serviço" };
 
-export default async function OrderPage({ params, searchParams }: PageProps<"/ordens/[id]">) {
+export default async function OrderPage({ params, searchParams }: PageProps<"/orders/[id]">) {
   const { id } = await params;
-  const tab = (await searchParams).aba === "orcamento" ? "orcamento" : "servicos";
+  const tab = (await searchParams).tab === "quote" ? "quote" : "services";
   const requestHeaders = await headers();
   const { origin, reachable } = publicOrigin(requestHeaders.get("host")!, requestHeaders.get("x-forwarded-proto") ?? "http");
 

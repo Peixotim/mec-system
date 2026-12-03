@@ -1,49 +1,80 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import path from 'node:path'
-import { dataDirectory } from './dataDirectory'
+'use client'
+import { useSyncExternalStore } from 'react'
 import type { Database } from './model'
+import { clearPhotos } from './photos'
 import { seedDatabase } from './seed'
 
-// ponytail: queue only serializes one server process; the NestJS back with PostgreSQL replaces this.
-const shared = globalThis as typeof globalThis & { databaseQueue?: Promise<unknown> }
+const storageKey = 'workshopDatabase'
 
-function enqueue<T>(task: () => Promise<T>): Promise<T> {
-  const result = (shared.databaseQueue ?? Promise.resolve()).then(task)
-  shared.databaseQueue = result.catch(() => undefined)
+// The demo keeps everything in the visitor's browser; tests and browsers without storage fall back to memory.
+const memory = new Map<string, string>()
+const storage = {
+  get: (key: string) =>
+    typeof localStorage === 'undefined'
+      ? (memory.get(key) ?? null)
+      : localStorage.getItem(key),
+  set: (key: string, value: string) =>
+    typeof localStorage === 'undefined'
+      ? memory.set(key, value)
+      : localStorage.setItem(key, value),
+  remove: (key: string) =>
+    typeof localStorage === 'undefined'
+      ? memory.delete(key)
+      : localStorage.removeItem(key),
+}
+
+let cached: Database | null = null
+const listeners = new Set<() => void>()
+
+function load(): Database {
+  const raw = storage.get(storageKey)
+  const database = raw ? (JSON.parse(raw) as Database) : seedDatabase()
+  if (!raw) storage.set(storageKey, JSON.stringify(database))
+  cached = database
+  return database
+}
+
+function notify() {
+  listeners.forEach((listener) => listener())
+}
+
+export function readDatabase(): Database {
+  return cached ?? load()
+}
+
+export async function updateDatabase<T>(
+  change: (database: Database) => T,
+): Promise<T> {
+  const database = structuredClone(readDatabase())
+  const result = change(database)
+  storage.set(storageKey, JSON.stringify(database))
+  cached = database
+  notify()
   return result
 }
 
-function databaseFile() {
-  return path.join(dataDirectory(), 'db.json')
+export async function resetDatabase() {
+  storage.remove(storageKey)
+  cached = null
+  await clearPhotos()
+  notify()
 }
 
-async function load(): Promise<Database> {
-  try {
-    return JSON.parse(await readFile(databaseFile(), 'utf8')) as Database
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    const seed = seedDatabase()
-    await persist(seed)
-    return seed
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  const fromOtherTab = (event: StorageEvent) => {
+    if (event.key !== storageKey && event.key !== null) return
+    cached = null
+    listener()
+  }
+  window.addEventListener('storage', fromOtherTab)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', fromOtherTab)
   }
 }
 
-async function persist(database: Database) {
-  await mkdir(dataDirectory(), { recursive: true })
-  const temporary = `${databaseFile()}.tmp`
-  await writeFile(temporary, JSON.stringify(database, null, 2))
-  await rename(temporary, databaseFile())
-}
-
-export function readDatabase(): Promise<Database> {
-  return enqueue(load)
-}
-
-export function updateDatabase<T>(change: (database: Database) => T): Promise<T> {
-  return enqueue(async () => {
-    const database = await load()
-    const result = change(database)
-    await persist(database)
-    return result
-  })
+// Null while the server renders: the data only exists in the browser.
+export function useDatabase(): Database | null {
+  return useSyncExternalStore(subscribe, readDatabase, () => null)
 }

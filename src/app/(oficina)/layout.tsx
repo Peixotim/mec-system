@@ -1,9 +1,5 @@
-import { signOut } from "@/features/auth";
-import { requireMechanic } from "@/shared/auth/guards";
-import { MechanicShell } from "@/shared/ui/MechanicShell";
+import { WorkshopGate } from "./WorkshopGate";
 
-export default async function WorkshopLayout({ children }: LayoutProps<"/">) {
-  await requireMechanic();
-
-  return <MechanicShell signOut={signOut}>{children}</MechanicShell>;
+export default function WorkshopLayout({ children }: LayoutProps<"/">) {
+  return <WorkshopGate>{children}</WorkshopGate>;
 }

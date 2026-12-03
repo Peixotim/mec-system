@@ -3,6 +3,6 @@ import { VehicleScreen } from "./VehicleScreen";
 
 export const metadata: Metadata = { title: "Veículo" };
 
-export default async function VehiclePage({ params }: PageProps<"/veiculos/[id]">) {
+export default async function VehiclePage({ params }: PageProps<"/vehicles/[id]">) {
   return <VehicleScreen id={(await params).id} />;
 }

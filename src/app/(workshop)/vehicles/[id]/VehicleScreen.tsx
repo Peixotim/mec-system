@@ -32,7 +32,7 @@ export function VehicleScreen({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        back={{ href: `/clientes/${vehicle.customerId}`, label: owner?.name ?? "Cliente" }}
+        back={{ href: `/customers/${vehicle.customerId}`, label: owner?.name ?? "Cliente" }}
         kicker={owner && (
           <span className="inline-flex items-center gap-1.5">
             <UserRound size={13} strokeWidth={2.5} aria-hidden />
@@ -48,7 +48,7 @@ export function VehicleScreen({ id }: { id: string }) {
         }
         action={
           opensOrders && (
-            <Link href={`/ordens/nova?placa=${vehicle.plate}`} className={buttonClasses()}>
+            <Link href={`/orders/new?plate=${vehicle.plate}`} className={buttonClasses()}>
               <Plus size={18} aria-hidden />
               Nova ordem
             </Link>

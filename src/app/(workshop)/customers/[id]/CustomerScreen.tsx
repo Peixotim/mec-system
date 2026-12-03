@@ -30,7 +30,7 @@ export function CustomerScreen({ id }: { id: string }) {
   const vehicles = listVehicles(database, customer.id);
   const { orders } = database;
   const addVehicle = writes && (
-    <Link href={`/veiculos/novo?cliente=${customer.id}`} className={buttonClasses("secondary")}>
+    <Link href={`/vehicles/new?customer=${customer.id}`} className={buttonClasses("secondary")}>
       <Plus size={18} aria-hidden />
       Adicionar veículo
     </Link>
@@ -39,7 +39,7 @@ export function CustomerScreen({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        back={{ href: "/clientes", label: "Clientes" }}
+        back={{ href: "/customers", label: "Clientes" }}
         kicker={`Cliente desde ${since.format(new Date(customer.createdAt))}`}
         title={customer.name}
         description={

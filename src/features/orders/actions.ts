@@ -35,7 +35,7 @@ export async function removeEntryAction(orderId: string, entryId: string): Promi
 
 const statusSchema = z.enum(['open', 'awaitingApproval', 'inProgress', 'finished'])
 
-export async function setStatusAction(orderId: string, status: OrderStatus): Promise<ActionState> {
+export async function setStatusAction(orderId: string, from: OrderStatus, to: OrderStatus): Promise<ActionState> {
   await requireMechanic()
-  return attempt(() => setStatus(orderId, statusSchema.parse(status)))
+  return attempt(() => setStatus(orderId, statusSchema.parse(from), statusSchema.parse(to)))
 }

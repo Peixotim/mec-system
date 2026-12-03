@@ -41,14 +41,21 @@ O sistema da oficina precisa ter alma: tipografia com peso, números que contam 
 - **Abas de acesso:** Oficina e Cliente com ícone, pílula deslizante.
 - **Menu (desktop):** ilha de vidro fixa a 16px das bordas. Em cima, "Nova ordem" em vermelho. No meio, os destinos com a pílula de tinta deslizando. Embaixo, tema e sair mais discretos, e o nome da oficina como âncora.
 - **Menu (celular):** barra flutuante de vidro com os destinos e, ao lado, o botão vermelho de nova OS (padrão de barra do iOS atual). Some ao rolar para baixo e volta ao subir.
+- **Placa:** etiqueta no padrão Mercosul (faixa azul) em cartões, listas e cabeçalhos. Na nova ordem, o campo da placa é a própria placa.
+- **Chips de estado:** sempre com ícone (aberta, aguardando, em execução, concluída; em serviço, pronto, sem ordens).
+- **Cartão de OS:** placa e chip em cima, veículo e cliente no meio, medidor das quatro etapas, número, idade e valor embaixo. Sobe no hover.
+- **Painel:** saudação com data. Faturamento do mês em cartão de tinta com número que sobe, variação contra o mês anterior, linha das últimas entregas (só com três ou mais), margem e ticket médio. Pátio em anel com as três etapas e aviso da aprovação mais antiga.
+- **Listas:** busca com ícone e botão de tinta, filtros em pílula com contagem, alternância cartões e lista (lista a partir de 640px).
+- **Ordem de serviço:** abas Serviços e Orçamento com pílula deslizante; coluna lateral com andamento, relato e QR. Serviços numerados, fotos de antes e depois com área tracejada para enviar. Orçamento com total em cartão de tinta e barra de margem.
+- **Seção expansível:** ícone em ladrilho vermelho claro, seta que gira, abertura animada onde o navegador permite (`::details-content`).
 - **Login:** desktop meio a meio, ondas vermelhas animadas à esquerda com cartão de vidro; formulário à direita. Celular só o formulário. Trocar entre Oficina e Cliente desliza a pílula, troca o título e move as ondas.
 
 ## Entregas
 
-1. Fundação, campos, botões, login e menu. ← esta
-2. Painel: saudação, faturamento em destaque, indicadores com órgão próprio, número que sobe.
-3. Listas: cartões com chip de estado, filtros em pílula, alternância cartões e lista.
-4. Ordem de serviço, orçamento e ficha do cliente.
-5. Telas do cliente final.
+1. Fundação, campos, botões, login e menu. Feita.
+2. Painel: saudação, faturamento em destaque, indicadores com órgão próprio, número que sobe. Feita.
+3. Listas: cartões com chip de estado, filtros em pílula, alternância cartões e lista. Feita.
+4. Ordem de serviço, orçamento, fichas de cliente e veículo, formulários. Feita.
+5. Telas do cliente final. ← próxima
 
 Cada entrega passa pelo dono antes da próxima.

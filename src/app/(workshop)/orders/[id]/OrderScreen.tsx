@@ -19,7 +19,7 @@ import { SegmentedLinks } from "@/shared/ui/SegmentedLinks";
 import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
-type OrderScreenProps = { id: string; tab: "servicos" | "orcamento"; origin: string; reachable: boolean };
+type OrderScreenProps = { id: string; tab: "services" | "quote"; origin: string; reachable: boolean };
 
 export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
   const database = useDatabase();
@@ -37,15 +37,15 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
   return (
     <>
       <PageHeader
-        back={{ href: "/ordens", label: "Ordens" }}
+        back={{ href: "/orders", label: "Ordens" }}
         kicker={`OS ${formatOrderNumber(order.number)} · aberta ${relativeDay(order.createdAt, new Date())}`}
         title={`${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Link href={`/veiculos/${vehicle.id}`} aria-label={`Veículo ${vehicle.plate}`} className="press inline-flex min-h-11 items-center">
+            <Link href={`/vehicles/${vehicle.id}`} aria-label={`Veículo ${vehicle.plate}`} className="press inline-flex min-h-11 items-center">
               <PlateTag plate={vehicle.plate} />
             </Link>
-            <Link href={`/clientes/${owner.id}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-fg hover:text-link">
+            <Link href={`/customers/${owner.id}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-fg hover:text-link">
               <UserRound size={16} aria-hidden />
               {owner.name}
             </Link>
@@ -55,7 +55,7 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <aside className="grid gap-4 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1">
-          {!editable && <QrPanel path={`/os/${order.token}`} origin={origin} reachable={reachable} />}
+          {!editable && <QrPanel path={`/track/${order.token}`} origin={origin} reachable={reachable} />}
           <div className="print:hidden">
             <StatusControl orderId={order.id} status={order.status} editable={changesStatus} />
           </div>
@@ -80,12 +80,12 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
           <SegmentedLinks
             label="Seções da ordem"
             options={[
-              { href: `/ordens/${order.id}`, label: "Serviços", icon: Wrench, active: tab === "servicos" },
-              { href: `/ordens/${order.id}?aba=orcamento`, label: "Orçamento", icon: Receipt, active: tab === "orcamento" },
+              { href: `/orders/${order.id}`, label: "Serviços", icon: Wrench, active: tab === "services" },
+              { href: `/orders/${order.id}?tab=quote`, label: "Orçamento", icon: Receipt, active: tab === "quote" },
             ]}
           />
-          {tab === "servicos" && (
-            <div key="servicos" className="grid animate-rise gap-4">
+          {tab === "services" && (
+            <div key="services" className="grid animate-rise gap-4">
               <EntryList order={order} editable={editable && writesService} />
               {editable && writesService && (
                 <Modal title="Registrar serviço" description="O cliente lê o título e os detalhes." icon={Wrench}>
@@ -94,8 +94,8 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
               )}
             </div>
           )}
-          {tab === "orcamento" && (
-            <div key="orcamento" className="grid animate-rise gap-4">
+          {tab === "quote" && (
+            <div key="quote" className="grid animate-rise gap-4">
               <MechanicQuote order={order} editable={editable && writesQuote} showCost={seesCost} />
               {editable && writesQuote && (
                 <Modal title="Adicionar item" description="Peça ou mão de obra do orçamento." icon={PackagePlus}>

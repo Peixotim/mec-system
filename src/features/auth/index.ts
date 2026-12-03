@@ -1,4 +1,3 @@
-export { signOut } from './actions'
 export { AuthIntro } from './components/AuthIntro'
 export { AuthPanel } from './components/AuthPanel'
 export { CustomerSignIn } from './components/CustomerSignIn'

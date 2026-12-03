@@ -22,7 +22,7 @@ Server Components leem, Server Actions gravam. `shared/data` é o único código
 
 ## Design
 
-Sistema da oficina Nippon Drive, com as cores do logo e estética inspirada na Apple: caixas encorpadas, cantos levemente arredondados, molas suaves. Vermelho `#E8121C` como cor de ação; claro em cinza-gelo, escuro em grafite, nunca branco ou preto puros. Fonte Inter. Tokens em `src/styles/tokens.css`, claro e escuro por `light-dark()`. Decisões em `docs/superpowers/specs/2026-12-03-redesign-nippon-drive-design.md`.
+Sistema da oficina Nippon Drive, com as cores do logo. Visual inspirado no Komadi (tipografia pesada, rótulos em caixa alta, campos com ícone, cartões que sobem), composição do BreakFlow (menu em ilha flutuante, saudação, login meio a meio) e engenharia do Tabakinho (CSS primeiro, molas em `linear()`, `<dialog>`). Vermelho `#E8121C` como cor de ação; claro em cinza-gelo, escuro em grafite, nunca branco ou preto puros. Bricolage Grotesque nos títulos e Sora no texto, provisório. Tokens em `src/styles/tokens.css`, claro e escuro por `light-dark()`. Sistema completo em `docs/superpowers/specs/2026-12-03-design-system-design.md`.
 
 ## Regras
 

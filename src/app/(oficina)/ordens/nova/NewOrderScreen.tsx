@@ -8,6 +8,7 @@ import { useDatabase } from "@/shared/data/store";
 import { findVehicleByPlate } from "@/shared/data/vehicles";
 import { normalizePlate } from "@/shared/lib/plate";
 import { Avatar } from "@/shared/ui/Avatar";
+import { FormColumn } from "@/shared/ui/FormColumn";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PlateLookup } from "@/shared/ui/PlateLookup";
 import { PlateTag } from "@/shared/ui/PlateTag";
@@ -21,7 +22,7 @@ export function NewOrderScreen({ typed }: { typed: string }) {
   const owner = vehicle ? getCustomer(database, vehicle.customerId) : null;
 
   return (
-    <div className="grid w-full max-w-xl gap-6">
+    <FormColumn>
       <PageHeader
         kicker={!plate ? "Passo 1 de 2" : "Passo 2 de 2"}
         title="Nova ordem"
@@ -47,6 +48,6 @@ export function NewOrderScreen({ typed }: { typed: string }) {
         </Link>
       )}
       {plate && <IntakeForm key={plate} vehicleId={vehicle?.id} plate={plate} />}
-    </div>
+    </FormColumn>
   );
 }

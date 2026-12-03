@@ -29,5 +29,6 @@
   --ok-text: light-dark(#1f7a43, #5fd38e);
   --danger-text: light-dark(#c70f18, #ff6b70);
   --glass: light-dark(rgb(252 252 253 / 0.72), rgb(30 30 33 / 0.72));
+  --shadow-action: 0 4px 24px rgb(232 18 28 / 0.28);
   --shadow-card: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4)), 0 8px 24px -12px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.6));
 }

@@ -4,9 +4,19 @@ import { buttonClasses } from '@/shared/ui/buttonClasses'
 import { fieldClasses } from '@/shared/ui/fieldClasses'
 import { PrintButton } from './PrintButton'
 
-export async function QrPanel({ path, origin, reachable }: { path: string; origin: string; reachable: boolean }) {
+function qrSvg(url: string) {
+  let svg = ''
+  // The callback form runs synchronously, so the panel renders in a single pass.
+  QRCode.toString(url, { type: 'svg', margin: 2, color: { dark: '#1d1d1f', light: '#fcfcfd' } }, (error, output) => {
+    if (error) throw error
+    svg = output
+  })
+  return svg
+}
+
+export function QrPanel({ path, origin, reachable }: { path: string; origin: string; reachable: boolean }) {
   const url = `${origin}${path}`
-  const svg = await QRCode.toString(url, { type: 'svg', margin: 2, color: { dark: '#1d1d1f', light: '#fcfcfd' } })
+  const svg = qrSvg(url)
 
   return (
     <section aria-labelledby="qrTitle" className="grid justify-items-center gap-4 rounded-xl bg-surface p-5 text-center shadow-card">
@@ -14,7 +24,7 @@ export async function QrPanel({ path, origin, reachable }: { path: string; origi
         <h2 id="qrTitle" className="font-display text-xl font-extrabold tracking-[-0.03em]">
           Pronto para o cliente<span className="text-action">.</span>
         </h2>
-        <p className="text-sm text-muted">Aponte a câmera para ver o serviço e as fotos.</p>
+        <p className="text-sm text-muted">Demonstração: o link abre só neste navegador.</p>
       </div>
       <div role="img" aria-label="QR code que abre esta ordem" className="w-52 overflow-hidden rounded-lg shadow-card" dangerouslySetInnerHTML={{ __html: svg }} />
       {!reachable && (

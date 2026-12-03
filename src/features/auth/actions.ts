@@ -4,9 +4,9 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { ActionState } from '@/shared/lib/actionState'
 import { normalizePlate } from '@/shared/lib/plate'
-import { endSession, startSession } from './guards'
+import { endSession, startSession } from '@/shared/auth/guards'
 import { createRateLimiter } from './rateLimit'
-import type { Session } from './session'
+import type { Session } from '@/shared/auth/session'
 import { isMechanic, matchCustomer } from './verify'
 
 const allowAttempt = createRateLimiter(5, 15 * 60_000)

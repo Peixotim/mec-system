@@ -16,7 +16,7 @@ export function AuthIntro() {
   const hello = useGreeting()
   const copy =
     role === 'customer'
-      ? { title: 'Cadê o meu carro', mark: '?', lead: 'Acompanhe o serviço com a placa e o celular cadastrados.' }
+      ? { title: 'Cadê o meu carro', mark: '?', lead: 'Entre com seu celular e o código que a oficina passou.' }
       : { title: `${hello}, oficina`, mark: '.', lead: 'Entre para ver o pátio de hoje.' }
 
   return (

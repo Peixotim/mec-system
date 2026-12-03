@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Plus, SearchX, Users } from "lucide-react";
 import Link from "next/link";
 import { CustomerList } from "@/features/customers";
 import { requireMechanic } from "@/shared/auth/guards";
@@ -19,7 +20,16 @@ export default async function CustomersPage({ searchParams }: PageProps<"/client
 
   return (
     <>
-      <PageHeader title="Clientes" action={<Link href="/clientes/novo" className={buttonClasses()}>Novo cliente</Link>} />
+      <PageHeader
+        kicker={search ? `Busca: ${search}` : `${customers.length} ${customers.length === 1 ? "cadastrado" : "cadastrados"}`}
+        title="Clientes"
+        action={
+          <Link href="/clientes/novo" className={buttonClasses("secondary")}>
+            <Plus size={18} aria-hidden />
+            Novo cliente
+          </Link>
+        }
+      />
       <SearchForm action="/clientes" label="Nome, celular ou placa" defaultValue={search} />
       {customers.length ? (
         <CustomerList
@@ -29,7 +39,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/client
           }))}
         />
       ) : (
-        <EmptyState title="Nenhum cliente encontrado" description="Busque por outro termo ou cadastre um cliente novo." />
+        <EmptyState icon={search ? SearchX : Users} title="Nenhum cliente encontrado" description="Busque por outro termo ou cadastre um cliente novo." />
       )}
     </>
   );

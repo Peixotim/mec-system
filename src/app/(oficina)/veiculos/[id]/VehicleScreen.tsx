@@ -4,6 +4,7 @@ import { ClipboardList, Pencil, Plus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VehicleForm, VehicleStatusBadge } from "@/features/vehicles";
+import { useCan } from "@/shared/auth/staffSession";
 import { getCustomer } from "@/shared/data/customers";
 import { useDatabase } from "@/shared/data/store";
 import { listOrderSummaries } from "@/shared/data/summaries";
@@ -20,6 +21,8 @@ import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
 
 export function VehicleScreen({ id }: { id: string }) {
   const database = useDatabase();
+  const writes = useCan("customers.write");
+  const opensOrders = useCan("order.open");
   if (!database) return <WorkshopSkeleton />;
   const vehicle = getVehicle(database, id);
   if (!vehicle) notFound();
@@ -44,10 +47,12 @@ export function VehicleScreen({ id }: { id: string }) {
           </span>
         }
         action={
-          <Link href={`/ordens/nova?placa=${vehicle.plate}`} className={buttonClasses()}>
-            <Plus size={18} aria-hidden />
-            Nova ordem
-          </Link>
+          opensOrders && (
+            <Link href={`/ordens/nova?placa=${vehicle.plate}`} className={buttonClasses()}>
+              <Plus size={18} aria-hidden />
+              Nova ordem
+            </Link>
+          )
         }
       />
       <Section title="Histórico" count={summaries.length}>
@@ -57,9 +62,11 @@ export function VehicleScreen({ id }: { id: string }) {
           <EmptyState icon={ClipboardList} title="Sem ordens ainda" description="Abra a primeira ordem de serviço deste veículo." />
         )}
       </Section>
-      <Modal title="Editar dados do veículo" icon={Pencil}>
-        <VehicleForm customerId={vehicle.customerId} vehicle={vehicle} />
-      </Modal>
+      {writes && (
+        <Modal title="Editar dados do veículo" icon={Pencil}>
+          <VehicleForm customerId={vehicle.customerId} vehicle={vehicle} />
+        </Modal>
+      )}
     </>
   );
 }

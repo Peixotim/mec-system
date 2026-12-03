@@ -34,7 +34,7 @@ export function DashboardScreen() {
     <>
       <div className="grid animate-rise gap-5 lg:grid-cols-[1fr_minmax(0,24rem)] lg:items-end">
         <PageHeader kicker={today.format(now)} title={<><Hello />, oficina</>} />
-        <SearchForm action="/ordens" label="Placa, cliente ou OS" />
+        <SearchForm action="/orders" label="Placa, cliente ou OS" />
       </div>
       <div style={{ animationDelay: "80ms" }} className={`grid animate-rise gap-4 ${seesRevenue ? "lg:grid-cols-[1.35fr_1fr]" : ""}`}>
         {seesRevenue && <RevenueCard stats={stats} />}
@@ -44,7 +44,7 @@ export function DashboardScreen() {
         title="Na oficina agora"
         count={active.length}
         action={
-          <Link href="/ordens" className={buttonClasses("ghost")}>
+          <Link href="/orders" className={buttonClasses("ghost")}>
             Ver todas
             <ArrowRight size={16} aria-hidden />
           </Link>

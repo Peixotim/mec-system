@@ -11,7 +11,7 @@ import { listVehicles, vehicleStatus } from "@/shared/data/vehicles";
 import { shopTimeZone } from "@/shared/lib/date";
 import { formatPhone } from "@/shared/lib/phone";
 import { buttonClasses } from "@/shared/ui/buttonClasses";
-import { Disclosure } from "@/shared/ui/Disclosure";
+import { Modal } from "@/shared/ui/Modal";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Section } from "@/shared/ui/Section";
@@ -68,9 +68,9 @@ export function CustomerScreen({ id }: { id: string }) {
           <EmptyState icon={CarFront} title="Nenhum veículo" description="Adicione o carro deste cliente para abrir uma ordem." />
         )}
       </Section>
-      <Disclosure title="Editar dados do cliente" icon={Pencil}>
+      <Modal title="Editar dados do cliente" icon={Pencil}>
         <CustomerForm customer={customer} />
-      </Disclosure>
+      </Modal>
     </>
   );
 }

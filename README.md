@@ -14,7 +14,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, zod, lucid
 src/
   app/          rotas finas: buscam dados e compõem
   features/     auth, customers, vehicles, orders, quotes
-  shared/       ui, theme, data, lib
+  shared/       ui, theme, auth, data, lib
 data/           db.json e fotos, fora do git
 ```
 

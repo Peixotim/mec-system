@@ -5,7 +5,7 @@ import { Field } from './Field'
 
 export function PlateLookup({ defaultValue, error }: { defaultValue?: string; error?: string }) {
   return (
-    <Form action="/ordens/nova" className="grid gap-5">
+    <Form action="/orders/new" className="grid gap-5">
       <Field label="Placa do veículo">
         {(field) => (
           <div className="grid overflow-hidden rounded-xl border-[2.5px] border-fg bg-surface shadow-card transition-shadow focus-within:shadow-[0_0_0_4px_var(--action-subtle)]">
@@ -14,7 +14,7 @@ export function PlateLookup({ defaultValue, error }: { defaultValue?: string; er
             </span>
             <input
               {...field}
-              name="placa"
+              name="plate"
               autoCapitalize="characters"
               autoComplete="off"
               spellCheck={false}

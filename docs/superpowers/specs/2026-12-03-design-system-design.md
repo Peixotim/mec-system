@@ -38,7 +38,9 @@ O sistema da oficina precisa ter alma: tipografia com peso, números que contam 
 - **Campo** (`TextField`, `TextArea`): rótulo `kicker` acima que fica vermelho com o foco, caixa preenchida, ícone opcional à esquerda, conteúdo opcional à direita.
 - **Senha:** o olho fecha e abre desenhado (pálpebra achata, íris some, risco se desenha), em CSS.
 - **Botão de envio:** seta à direita; enquanto envia, o rótulo troca por "girando + texto" deslizando.
-- **Abas de acesso:** Oficina e Cliente com ícone, pílula deslizante.
+- **Abas de acesso:** Oficina, Cliente e Sobre com ícone, pílula deslizante. Em telas de 320px ficam só os nomes.
+- **Página da oficina (`/`):** título grande, "Acompanhar meu carro" e "Como chegar", cartão de horários com o dia de hoje marcado e o aviso de aberto ou fechado, cartão de tinta com o endereço. No computador, texto e horários lado a lado e o endereço embaixo.
+- **Marca fora das telas:** o logo aparece só no ícone da aba, no ícone do aplicativo e na imagem de compartilhamento.
 - **Menu (desktop):** ilha de vidro fixa a 16px das bordas. Em cima, "Nova ordem" em vermelho. No meio, os destinos com a pílula de tinta deslizando. Embaixo, tema e sair mais discretos, e o nome da oficina como âncora.
 - **Menu (celular):** barra flutuante de vidro com os destinos e, ao lado, o botão vermelho de nova OS (padrão de barra do iOS atual). Some ao rolar para baixo e volta ao subir.
 - **Placa:** etiqueta no padrão Mercosul (faixa azul) em cartões, listas e cabeçalhos. Na nova ordem, o campo da placa é a própria placa.
@@ -54,7 +56,7 @@ O sistema da oficina precisa ter alma: tipografia com peso, números que contam 
 - **Telas do cliente final:** casca estreita com cabeçalho de vidro (nome da oficina e tema). Na ordem, cartão do próximo passo em linguagem de cliente (carro recebido, orçamento pronto, em serviço, pronto para buscar) com o medidor de etapas, total do orçamento em cartão de tinta, relato e serviços numerados com fotos. Área logada com saudação pelo primeiro nome e cartões de OS por carro. No computador a casca abre até 64rem: carros lado a lado; na ordem, andamento, total e relato fixos à esquerda e serviços à direita; no orçamento, total fixo ao lado dos itens. No celular fica a coluna única.
 - **Código de acesso:** seis casas sobre um único campo nativo (colar, apagar e teclado numérico funcionam). Um olho mostra os números para conferência. A casa ativa sobe, o ponto entra com a mola de impacto, as casas tremem quando o acesso é recusado e o botão fica apagado até o formulário estar completo. Inspirado no PIN do colaborador do Komadi. O cliente entra com celular e código; o mecânico escolhe o código ou deixa sortear, e vê na ficha do cliente.
 - **Telas de cadastro:** coluna única centralizada na área de conteúdo.
-- **Login:** desktop meio a meio, ondas vermelhas animadas à esquerda com cartão de vidro; formulário à direita. Celular só o formulário. Trocar entre Oficina e Cliente desliza a pílula, troca o título e move as ondas.
+- **Login:** desktop meio a meio, ondas vermelhas animadas à esquerda com cartão de vidro; formulário à direita. Celular só o formulário. Trocar entre Oficina e Cliente troca o título e move as ondas.
 
 ## Entregas
 

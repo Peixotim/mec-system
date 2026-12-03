@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest'
 import type { Role } from '@/shared/auth/permissions'
 import { MechanicShell } from './MechanicShell'
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/veiculos/abc' }))
+vi.mock('next/navigation', () => ({ usePathname: () => '/vehicles/abc' }))
 
 const renderAs = (role: Role) =>
   render(
@@ -20,7 +20,7 @@ test('a vehicle page marks Clientes as the current place in both menus', () => {
 
 test('a new order is one tap away', () => {
   renderAs('mechanic')
-  expect(screen.getAllByRole('link', { name: 'Nova ordem' })[0]).toHaveAttribute('href', '/ordens/nova')
+  expect(screen.getAllByRole('link', { name: 'Nova ordem' })[0]).toHaveAttribute('href', '/orders/new')
 })
 
 test('only the owner reaches the team and finance opens no order', () => {
@@ -31,5 +31,5 @@ test('only the owner reaches the team and finance opens no order', () => {
 
 test('the owner sees the team', () => {
   renderAs('owner')
-  expect(screen.getAllByRole('link', { name: 'Equipe' })[0]).toHaveAttribute('href', '/equipe')
+  expect(screen.getAllByRole('link', { name: 'Equipe' })[0]).toHaveAttribute('href', '/team')
 })

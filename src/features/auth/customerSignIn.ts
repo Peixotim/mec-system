@@ -14,5 +14,5 @@ export async function signInCustomer(_state: ActionState, form: FormData): Promi
   const customerId = matchCustomer(readDatabase(), String(form.get('phone') ?? ''), String(form.get('accessCode') ?? ''))
   if (!customerId) return { error: 'Celular ou código não conferem.' }
   startCustomerSession(customerId)
-  return { error: null, redirectTo: '/cliente' }
+  return { error: null, redirectTo: '/customer' }
 }

@@ -8,6 +8,6 @@ export function saveCustomerAction(id: string | null, _state: ActionState, form:
   return attempt(async () => {
     authorize('customers.write')
     const saved = await saveCustomer(parseForm(customerSchema, form), id ?? undefined)
-    if (!id) return `/clientes/${saved.id}`
+    if (!id) return `/customers/${saved.id}`
   })
 }

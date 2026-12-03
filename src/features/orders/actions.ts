@@ -14,7 +14,7 @@ export function openOrderAction(vehicleId: string | null, _state: ActionState, f
     const created = vehicleId
       ? await createOrder({ ...order, vehicleId })
       : await createIntake({ order, customer: parseForm(customerSchema, form), vehicle: parseForm(vehicleSchema, form) })
-    return `/ordens/${created.id}`
+    return `/orders/${created.id}`
   })
 }
 

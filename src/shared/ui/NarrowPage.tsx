@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { shopName } from '@/shared/config'
 import { ThemeToggle } from '@/shared/theme/ThemeToggle'
@@ -16,7 +17,9 @@ export function NarrowPage({ children, ...header }: NarrowPageProps) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-glass backdrop-blur-xl print:hidden">
         <div className="mx-auto flex w-full max-w-lg items-center justify-between py-2 pr-2 pl-5 lg:max-w-5xl lg:py-3 lg:pl-4">
-          <span className="font-label text-[13px] font-bold tracking-[0.12em] uppercase">{shopName}</span>
+          <Link href="/" className="press inline-flex min-h-11 items-center font-label text-[13px] font-bold tracking-[0.12em] uppercase">
+            {shopName}
+          </Link>
           <ThemeToggle />
         </div>
       </header>
@@ -24,7 +27,11 @@ export function NarrowPage({ children, ...header }: NarrowPageProps) {
         <PageHeader {...header} />
         {children}
       </main>
-      <footer className="mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-xs text-muted">{shopName} · Oficina mecânica</footer>
+      <footer className="mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-xs text-muted">
+        <Link href="/" className="press inline-flex min-h-11 items-center px-3 hover:text-fg">
+          {shopName} · Endereço e horários
+        </Link>
+      </footer>
     </div>
   )
 }

@@ -11,16 +11,16 @@ import { ThemeToggle } from '@/shared/theme/ThemeToggle'
 import { buttonClasses } from './buttonClasses'
 
 const everyone = [
-  { href: '/painel', label: 'Painel', icon: LayoutDashboard },
-  { href: '/ordens', label: 'Ordens', icon: ClipboardList },
-  { href: '/clientes', label: 'Clientes', icon: Users },
+  { href: '/dashboard', label: 'Painel', icon: LayoutDashboard },
+  { href: '/orders', label: 'Ordens', icon: ClipboardList },
+  { href: '/customers', label: 'Clientes', icon: Users },
 ]
-const team = { href: '/equipe', label: 'Equipe', icon: ShieldCheck }
+const team = { href: '/team', label: 'Equipe', icon: ShieldCheck }
 
-const newOrderHref = '/ordens/nova'
+const newOrderHref = '/orders/new'
 
 function activeIndex(items: typeof everyone, pathname: string) {
-  const path = pathname.startsWith('/veiculos') ? '/clientes' : pathname
+  const path = pathname.startsWith('/vehicles') ? '/customers' : pathname
   return items.findIndex((item) => path === item.href || path.startsWith(`${item.href}/`))
 }
 

@@ -10,6 +10,6 @@ export function saveVehicleAction({ id, customerId }: Target, _state: ActionStat
   return attempt(async () => {
     authorize('customers.write')
     const saved = await saveVehicle({ ...parseForm(vehicleSchema, form), customerId }, id ?? undefined)
-    if (!id) return `/veiculos/${saved.id}`
+    if (!id) return `/vehicles/${saved.id}`
   })
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { AlertCircle } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { startTransition, useActionState, type ReactNode } from 'react'
 import { initialActionState, type ActionState } from '@/shared/lib/actionState'
 import { SubmitButton } from '@/shared/ui/SubmitButton'
@@ -14,7 +15,12 @@ type SignInFormProps = {
 }
 
 export function SignInForm({ action, submitLabel, pendingLabel, footnote, children }: SignInFormProps) {
-  const [state, dispatch, pending] = useActionState(action, initialActionState)
+  const router = useRouter()
+  const [state, dispatch, pending] = useActionState(async (previous: ActionState, form: FormData) => {
+    const next = await action(previous, form)
+    if (next.redirectTo) router.push(next.redirectTo)
+    return next
+  }, initialActionState)
 
   return (
     <form

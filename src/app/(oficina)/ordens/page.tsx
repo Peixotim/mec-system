@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ClipboardList, SearchX } from "lucide-react";
 import { requireMechanic } from "@/shared/auth/guards";
 import type { OrderStatus } from "@/shared/data/model";
 import { listOrderSummaries } from "@/shared/data/summaries";
-import { buttonClasses } from "@/shared/ui/buttonClasses";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { FilterPills } from "@/shared/ui/FilterPills";
 import { OrderList } from "@/shared/ui/OrderList";
 import { workshopOrderRow } from "@/shared/ui/orderRow";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SearchForm } from "@/shared/ui/SearchForm";
-import { SegmentedLinks } from "@/shared/ui/SegmentedLinks";
+import { type ViewMode, viewMode, ViewToggle } from "@/shared/ui/ViewToggle";
 
 export const metadata: Metadata = { title: "Ordens de serviço" };
 
@@ -23,27 +23,35 @@ const filters: { slug: string; label: string; status?: OrderStatus }[] = [
 
 export default async function OrdersPage({ searchParams }: PageProps<"/ordens">) {
   await requireMechanic();
-  const { busca, situacao } = await searchParams;
+  const { busca, situacao, modo } = await searchParams;
   const search = typeof busca === "string" ? busca : "";
+  const view = viewMode(modo);
   const current = filters.find((filter) => filter.slug === situacao) ?? filters[0];
-  const summaries = await listOrderSummaries({ search, status: current.status });
-  const hrefFor = (slug: string) => {
-    const query = new URLSearchParams({ ...(slug && { situacao: slug }), ...(search && { busca: search }) }).toString();
+  const all = await listOrderSummaries({ search });
+  const countOf = (status?: OrderStatus) => (status ? all.filter((summary) => summary.order.status === status).length : all.length);
+  const shown = current.status ? all.filter((summary) => summary.order.status === current.status) : all;
+  const hrefFor = (slug: string, mode: ViewMode) => {
+    const query = new URLSearchParams({ ...(slug && { situacao: slug }), ...(search && { busca: search }), ...(mode === "list" && { modo: "lista" }) }).toString();
     return query ? `/ordens?${query}` : "/ordens";
   };
 
   return (
     <>
-      <PageHeader title="Ordens de serviço" action={<Link href="/ordens/nova" className={buttonClasses()}>Nova ordem</Link>} />
-      <SearchForm action="/ordens" label="Placa, cliente ou número da OS" defaultValue={search} hidden={{ situacao: current.slug }} />
-      <SegmentedLinks
-        label="Situação"
-        options={filters.map((filter) => ({ href: hrefFor(filter.slug), label: filter.label, active: filter === current }))}
-      />
-      {summaries.length ? (
-        <OrderList rows={summaries.map(workshopOrderRow)} />
+      <PageHeader kicker={search ? `Busca: ${search}` : `${all.length} ${all.length === 1 ? "ordem" : "ordens"}`} title="Ordens de serviço" />
+      <div className="grid gap-4">
+        <div className="flex gap-2">
+          <SearchForm action="/ordens" label="Placa, cliente ou OS" defaultValue={search} hidden={{ situacao: current.slug, modo: view === "list" ? "lista" : undefined }} />
+          <ViewToggle mode={view} hrefFor={(mode) => hrefFor(current.slug, mode)} />
+        </div>
+        <FilterPills
+          label="Situação"
+          options={filters.map((filter) => ({ href: hrefFor(filter.slug, view), label: filter.label, count: countOf(filter.status), active: filter === current }))}
+        />
+      </div>
+      {shown.length ? (
+        <OrderList view={view} rows={shown.map(workshopOrderRow)} />
       ) : (
-        <EmptyState title="Nenhuma ordem aqui" description="Troque o filtro ou a busca." />
+        <EmptyState icon={search ? SearchX : ClipboardList} title="Nenhuma ordem aqui" description="Troque o filtro ou a busca." />
       )}
     </>
   );

@@ -24,32 +24,35 @@ export function CustomerAreaScreen() {
   const customer = customerId && getCustomer(database, customerId);
   if (!customer) redirect("/cliente/entrar");
   const summaries = listOrderSummaries(database);
+  const vehicles = listVehicles(database, customer.id);
 
   return (
     <NarrowPage kicker="Área do cliente" title={<><Hello />, {customer.name.split(" ")[0]}</>} description="Seus carros e tudo que a oficina registrou.">
-      {listVehicles(database, customer.id).map((vehicle) => {
-        const own = summaries.filter((summary) => summary.vehicle.id === vehicle.id);
-        return (
-          <VehicleHistory
-            key={vehicle.id}
-            vehicle={vehicle}
-            status={vehicleStatus(own.map((summary) => summary.order))}
-            rows={own.map(({ order, totalCents }) => ({
-              href: `/cliente/ordens/${order.id}`,
-              number: order.number,
-              plate: vehicle.plate,
-              title: order.complaint,
-              subtitle: entriesLabel(order.entries.length),
-              status: order.status,
-              createdAt: order.createdAt,
-              totalCents,
-            }))}
-          />
-        );
-      })}
+      <div className={`grid gap-8 ${vehicles.length > 1 ? "lg:grid-cols-2 lg:items-start" : ""}`}>
+        {vehicles.map((vehicle) => {
+          const own = summaries.filter((summary) => summary.vehicle.id === vehicle.id);
+          return (
+            <VehicleHistory
+              key={vehicle.id}
+              vehicle={vehicle}
+              status={vehicleStatus(own.map((summary) => summary.order))}
+              rows={own.map(({ order, totalCents }) => ({
+                href: `/cliente/ordens/${order.id}`,
+                number: order.number,
+                plate: vehicle.plate,
+                title: order.complaint,
+                subtitle: entriesLabel(order.entries.length),
+                status: order.status,
+                createdAt: order.createdAt,
+                totalCents,
+              }))}
+            />
+          );
+        })}
+      </div>
       <button
         type="button"
-        className={buttonClasses("ghost")}
+        className={`${buttonClasses("ghost")} lg:justify-self-center`}
         onClick={() => {
           endCustomerSession();
           router.push("/");

@@ -22,13 +22,13 @@ test.each([
   ['awaitingApproval', 'Orçamento pronto'],
   ['inProgress', 'Em serviço'],
 ] as const)('a %s order tells the customer where the car is', (status, headline) => {
-  render(<ClientOrderView order={order(status)} quoteHref="/os/abc/orcamento" />)
+  render(<ClientOrderView order={order(status)} quoteHref="/track/abc/quote" />)
   expect(screen.getByText(headline)).toBeInTheDocument()
 })
 
 test('a finished order says when it was done and links to the quote', () => {
-  render(<ClientOrderView order={order('finished', '2026-12-03T15:00:00Z')} quoteHref="/os/abc/orcamento" />)
+  render(<ClientOrderView order={order('finished', '2026-12-03T15:00:00Z')} quoteHref="/track/abc/quote" />)
   expect(screen.getByText('Pronto para buscar')).toBeInTheDocument()
   expect(screen.getByText(/Concluído em 03\/12\/2026/)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /Ver itens/ })).toHaveAttribute('href', '/os/abc/orcamento')
+  expect(screen.getByRole('link', { name: /Ver itens/ })).toHaveAttribute('href', '/track/abc/quote')
 })

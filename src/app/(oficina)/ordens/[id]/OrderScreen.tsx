@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EntryForm, EntryList, QrPanel, StatusControl } from "@/features/orders";
 import { ItemForm, MechanicQuote } from "@/features/quotes";
+import { useCan } from "@/shared/auth/staffSession";
 import { getCustomer } from "@/shared/data/customers";
 import { getOrder } from "@/shared/data/orders";
 import { useDatabase } from "@/shared/data/store";
@@ -22,6 +23,10 @@ type OrderScreenProps = { id: string; tab: "servicos" | "orcamento"; origin: str
 
 export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
   const database = useDatabase();
+  const writesService = useCan("service.write");
+  const changesStatus = useCan("status.change");
+  const writesQuote = useCan("quote.write");
+  const seesCost = useCan("cost.view");
   if (!database) return <WorkshopSkeleton />;
   const order = getOrder(database, id);
   if (!order) notFound();
@@ -52,7 +57,7 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
         <aside className="grid gap-4 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1">
           {!editable && <QrPanel path={`/os/${order.token}`} origin={origin} reachable={reachable} />}
           <div className="print:hidden">
-            <StatusControl orderId={order.id} status={order.status} />
+            <StatusControl orderId={order.id} status={order.status} editable={changesStatus} />
           </div>
           <section aria-labelledby="complaintTitle" className="grid gap-3 rounded-xl bg-surface p-5 shadow-card print:hidden">
             <h2 id="complaintTitle" className="kicker">
@@ -81,8 +86,8 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
           />
           {tab === "servicos" && (
             <div key="servicos" className="grid animate-rise gap-4">
-              <EntryList order={order} />
-              {editable && (
+              <EntryList order={order} editable={editable && writesService} />
+              {editable && writesService && (
                 <Modal title="Registrar serviço" description="O cliente lê o título e os detalhes." icon={Wrench}>
                   <EntryForm orderId={order.id} />
                 </Modal>
@@ -91,10 +96,10 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
           )}
           {tab === "orcamento" && (
             <div key="orcamento" className="grid animate-rise gap-4">
-              <MechanicQuote order={order} />
-              {editable && (
+              <MechanicQuote order={order} editable={editable && writesQuote} showCost={seesCost} />
+              {editable && writesQuote && (
                 <Modal title="Adicionar item" description="Peça ou mão de obra do orçamento." icon={PackagePlus}>
-                  <ItemForm orderId={order.id} />
+                  <ItemForm orderId={order.id} showCost={seesCost} />
                 </Modal>
               )}
             </div>

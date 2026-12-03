@@ -18,7 +18,7 @@ export function PublicOrderScreen({ token, view }: { token: string; view: "order
   const car = `${order.vehicle.brand} ${order.vehicle.model}`;
 
   return view === "quote" ? (
-    <NarrowPage back={{ href: `/os/${token}`, label: "Serviço" }} kicker={car} title="Orçamento" description={<PlateTag plate={order.vehicle.plate} />}>
+    <NarrowPage back={{ href: `/track/${token}`, label: "Serviço" }} kicker={car} title="Orçamento" description={<PlateTag plate={order.vehicle.plate} />}>
       <ClientQuote order={order} />
     </NarrowPage>
   ) : (
@@ -27,7 +27,7 @@ export function PublicOrderScreen({ token, view }: { token: string; view: "order
       title={order.status === "finished" ? `Seu ${car} está pronto` : car}
       description={<PlateTag plate={order.vehicle.plate} />}
     >
-      <ClientOrderView order={order} quoteHref={`/os/${token}/orcamento`} />
+      <ClientOrderView order={order} quoteHref={`/track/${token}/quote`} />
     </NarrowPage>
   );
 }

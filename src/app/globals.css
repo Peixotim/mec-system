@@ -24,24 +24,46 @@
   --color-danger: var(--danger-text);
   --color-glass: var(--glass);
   --shadow-card: var(--shadow-card);
-  --font-display: var(--font-inter), -apple-system, system-ui, sans-serif;
-  --font-sans: var(--font-inter), -apple-system, system-ui, sans-serif;
+  --shadow-action: var(--shadow-action);
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-sora), system-ui, sans-serif;
+  --font-label: var(--font-sora), system-ui, sans-serif;
 }
 
 @theme {
   --radius-sm: 10px;
   --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-lg: 18px;
   --radius-xl: 24px;
+  --radius-2xl: 28px;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
-  --animate-rise: rise 0.6s var(--ease-out) both;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-soft: linear(0, 0.065 5%, 0.213 10%, 0.39 15%, 0.562 20%, 0.711 25%, 0.829 30%, 0.917 35%, 0.976 40%, 1.012 45%, 1.031 50%, 1.038 55%, 1.037 60%, 1.033 65%, 1.026 70%, 1.019 75%, 1.013 80%, 1.008 85%, 1.004 90%, 1.002 95%, 1);
+  --spring-stamp: linear(0, 0.098 3.8%, 0.321 7.7%, 0.578 11.5%, 0.81 15.4%, 0.985 19.2%, 1.093 23.1%, 1.141 26.9%, 1.145 30.8%, 1.121 34.6%, 1.084 38.5%, 1.047 42.3%, 1.016 46.2%, 0.994 50%, 0.982 53.8%, 0.978 57.7%, 0.98 61.5%, 0.984 65.4%, 0.99 69.2%, 0.995 73.1%, 0.999 76.9%, 1.002 80.8%, 1.003 84.6%, 1.003 88.5%, 1.003 92.3%, 1.002 96.2%, 1);
+  --animate-rise: rise 0.5s var(--ease-out) both;
+  --animate-blur-in: blur-in 0.6s var(--ease-out) both;
   --animate-shake: shake 0.4s var(--ease-out);
+  --animate-swap: swap 0.2s var(--ease-out) both;
+
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
 
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(16px);
+    }
+  }
+
+  @keyframes blur-in {
+    from {
+      opacity: 0;
+      filter: blur(12px);
+      transform: translateY(4px);
     }
   }
 
@@ -60,7 +82,8 @@
 
 @utility press {
   transition:
-    transform 450ms var(--ease-spring),
+    transform 420ms var(--spring-soft),
+    translate 420ms var(--spring-soft),
     background-color 200ms,
     color 200ms,
     box-shadow 200ms;
@@ -71,13 +94,29 @@
   }
 }
 
+@utility kicker {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
 @layer base {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-control) transparent;
+  }
+
   body {
     background: var(--bg-page);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    font-optical-sizing: auto;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
 
   :focus-visible {
@@ -116,5 +155,107 @@
 
   :where(:disabled) {
     cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .eye :is(.eyeLid, .eyeIris) {
+    transform-box: fill-box;
+    transition:
+      scale 320ms var(--spring-soft),
+      opacity 200ms;
+  }
+
+  .eyeLid {
+    transform-origin: center bottom;
+  }
+
+  .eyeIris {
+    transform-origin: center;
+  }
+
+  .eyeSlash {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 200ms var(--ease-out);
+  }
+
+  .eye[data-open="false"] .eyeLid {
+    scale: 1 0.02;
+    transition-duration: 130ms;
+  }
+
+  .eye[data-open="false"] .eyeIris {
+    scale: 0;
+    opacity: 0;
+    transition-duration: 90ms;
+  }
+
+  .eye[data-open="true"] .eyeSlash {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The only gradient in the product: the brand waves beside the sign in form. */
+@layer components {
+  .authPanel {
+    --wave-light: #ffd3d5;
+    --wave-soft: #f2434b;
+    --wave-base: #e8121c;
+    --wave-deep: #9e0a11;
+    --wave-glass: rgb(90 4 8 / 0.22);
+    background: var(--wave-deep);
+  }
+
+  .wave {
+    position: absolute;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    will-change: transform;
+    animation: waveDrift var(--wave-time) ease-in-out infinite alternate;
+    transition: translate 1.4s var(--spring-soft);
+  }
+
+  .waveTop {
+    --wave-time: 22s;
+    --wave-to: translate(3%, 2%) rotate(2deg) scale(1.04);
+    z-index: 2;
+    filter: drop-shadow(10px 10px 30px rgb(40 0 4 / 0.2));
+  }
+
+  .waveValley {
+    --wave-time: 16s;
+    --wave-to: translate(-2%, -3%) scale(1.03);
+    z-index: 1;
+    filter: drop-shadow(0 -10px 40px rgb(40 0 4 / 0.25));
+  }
+
+  .waveHill {
+    --wave-time: 18s;
+    --wave-to: translate(2%, -2%) rotate(-2deg) scale(1.05);
+    z-index: 3;
+    filter: drop-shadow(10px -15px 35px rgb(40 0 4 / 0.3));
+  }
+
+  .authPanel > :not(.wave) {
+    z-index: 4;
+  }
+
+  .authPanel[data-role="customer"] .waveTop {
+    translate: -5% 6%;
+  }
+
+  .authPanel[data-role="customer"] .waveValley {
+    translate: 0 -8%;
+  }
+
+  .authPanel[data-role="customer"] .waveHill {
+    translate: 8% 4%;
+  }
+
+  @keyframes waveDrift {
+    to {
+      transform: var(--wave-to);
+    }
   }
 }

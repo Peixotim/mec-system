@@ -31,7 +31,7 @@ export default async function CustomerPage({ params }: PageProps<"/clientes/[id]
     <>
       <PageHeader
         title={customer.name}
-        description={<a href={`tel:+55${customer.phone}`} className="tabular-nums text-link">{formatPhone(customer.phone)}</a>}
+        description={<a href={`tel:+55${customer.phone}`} className="inline-flex min-h-11 items-center tabular-nums text-link">{formatPhone(customer.phone)}</a>}
         back={{ href: "/clientes", label: "Clientes" }}
       />
       <Section title="Veículos" action={addVehicle}>

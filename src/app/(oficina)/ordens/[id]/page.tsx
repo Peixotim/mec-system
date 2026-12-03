@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EntryForm, EntryList, StatusControl } from "@/features/orders";
+import { EntryForm, EntryList, publicOrigin, QrPanel, StatusControl } from "@/features/orders";
 import { ItemForm, MechanicQuote } from "@/features/quotes";
 import { requireMechanic } from "@/shared/auth/guards";
 import { getCustomer } from "@/shared/data/customers";
@@ -25,6 +26,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
   const owner = (await getCustomer(vehicle.customerId))!;
   const tab = (await searchParams).aba === "orcamento" ? "orcamento" : "servicos";
   const editable = order.status !== "finished";
+  const requestHeaders = await headers();
+  const { origin, reachable } = publicOrigin(requestHeaders.get("host")!, requestHeaders.get("x-forwarded-proto") ?? "http");
 
   return (
     <>
@@ -40,40 +43,43 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
         }
         back={{ href: "/ordens", label: "Ordens" }}
       />
-      <div className={`${panelClasses} grid gap-1 p-4`}>
+      <div className={`${panelClasses} grid gap-1 p-4 print:hidden`}>
         <p className="text-sm text-muted">
           Relato · {formatDate(order.createdAt)} · {order.mileageKm.toLocaleString("pt-BR")} km
         </p>
         <p className="whitespace-pre-line">{order.complaint}</p>
       </div>
-      <StatusControl orderId={order.id} status={order.status} />
-      <SegmentedLinks
-        label="Seções da ordem"
-        options={[
-          { href: `/ordens/${order.id}`, label: "Serviços", active: tab === "servicos" },
-          { href: `/ordens/${order.id}?aba=orcamento`, label: "Orçamento", active: tab === "orcamento" },
-        ]}
-      />
-      {tab === "servicos" && (
-        <div className="grid gap-4">
-          <EntryList order={order} />
-          {editable && (
-            <Disclosure title="Registrar serviço">
-              <EntryForm orderId={order.id} />
-            </Disclosure>
-          )}
-        </div>
-      )}
-      {tab === "orcamento" && (
-        <div className="grid gap-4">
-          <MechanicQuote order={order} />
-          {editable && (
-            <Disclosure title="Adicionar item">
-              <ItemForm orderId={order.id} />
-            </Disclosure>
-          )}
-        </div>
-      )}
+      {!editable && <QrPanel path={`/os/${order.token}`} origin={origin} reachable={reachable} />}
+      <div className="grid gap-6 print:hidden">
+        <StatusControl orderId={order.id} status={order.status} />
+        <SegmentedLinks
+          label="Seções da ordem"
+          options={[
+            { href: `/ordens/${order.id}`, label: "Serviços", active: tab === "servicos" },
+            { href: `/ordens/${order.id}?aba=orcamento`, label: "Orçamento", active: tab === "orcamento" },
+          ]}
+        />
+        {tab === "servicos" && (
+          <div className="grid gap-4">
+            <EntryList order={order} />
+            {editable && (
+              <Disclosure title="Registrar serviço">
+                <EntryForm orderId={order.id} />
+              </Disclosure>
+            )}
+          </div>
+        )}
+        {tab === "orcamento" && (
+          <div className="grid gap-4">
+            <MechanicQuote order={order} />
+            {editable && (
+              <Disclosure title="Adicionar item">
+                <ItemForm orderId={order.id} />
+              </Disclosure>
+            )}
+          </div>
+        )}
+      </div>
     </>
   );
 }

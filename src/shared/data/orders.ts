@@ -1,17 +1,15 @@
-import { randomUUID } from 'node:crypto'
 import { insertCustomer } from './customers'
 import { DomainError } from './errors'
 import type { Database, OrderStatus, PhotoKind, QuoteItem, ServiceOrder } from './model'
 import type { CustomerInput, EntryInput, ItemInput, OrderInput, VehicleInput } from './schemas'
 import { formatOrderNumber } from '@/shared/lib/orderNumber'
 import { matchesSearch } from './search'
-import { readDatabase, updateDatabase } from './store'
+import { updateDatabase } from './store'
 import { insertVehicle } from './vehicles'
 
 export type OrderFilter = { status?: OrderStatus; search?: string; vehicleId?: string }
 
-export async function listOrders({ status, search = '', vehicleId }: OrderFilter = {}): Promise<ServiceOrder[]> {
-  const { orders, vehicles, customers } = await readDatabase()
+export function listOrders({ orders, vehicles, customers }: Database, { status, search = '', vehicleId }: OrderFilter = {}): ServiceOrder[] {
   return orders
     .filter((order) => {
       const vehicle = vehicles.find((candidate) => candidate.id === order.vehicleId)
@@ -25,12 +23,12 @@ export async function listOrders({ status, search = '', vehicleId }: OrderFilter
     .sort((a, b) => b.number - a.number)
 }
 
-export async function getOrder(id: string): Promise<ServiceOrder | null> {
-  return (await readDatabase()).orders.find((order) => order.id === id) ?? null
+export function getOrder(database: Database, id: string): ServiceOrder | null {
+  return database.orders.find((order) => order.id === id) ?? null
 }
 
-export async function getOrderByToken(token: string): Promise<ServiceOrder | null> {
-  return (await readDatabase()).orders.find((order) => order.token === token) ?? null
+export function getOrderByToken(database: Database, token: string): ServiceOrder | null {
+  return database.orders.find((order) => order.token === token) ?? null
 }
 
 function insertOrder(database: Database, input: OrderInput & { vehicleId: string }): ServiceOrder {
@@ -39,8 +37,8 @@ function insertOrder(database: Database, input: OrderInput & { vehicleId: string
   }
   const order: ServiceOrder = {
     ...input,
-    id: randomUUID(),
-    token: randomUUID(),
+    id: crypto.randomUUID(),
+    token: crypto.randomUUID(),
     number: database.nextOrderNumber++,
     status: 'open',
     entries: [],
@@ -72,11 +70,11 @@ function findOrder(database: Database, orderId: string) {
   return order
 }
 
-function editOrder(orderId: string, edit: (order: ServiceOrder) => void): Promise<void> {
+function editOrder<T>(orderId: string, edit: (order: ServiceOrder) => T): Promise<T> {
   return updateDatabase((database) => {
     const order = findOrder(database, orderId)
     if (order.status === 'finished') throw new DomainError('Ordem concluída. Reabra para alterar.')
-    edit(order)
+    return edit(order)
   })
 }
 
@@ -98,32 +96,36 @@ export function setStatus(orderId: string, from: OrderStatus, to: OrderStatus): 
 
 export function addEntry(orderId: string, input: EntryInput) {
   return editOrder(orderId, (order) => {
-    order.entries.push({ ...input, id: randomUUID(), photos: [], createdAt: new Date().toISOString() })
+    order.entries.push({ ...input, id: crypto.randomUUID(), photos: [], createdAt: new Date().toISOString() })
   })
 }
 
-export function removeEntry(orderId: string, entryId: string) {
+export function removeEntry(orderId: string, entryId: string): Promise<string[]> {
   return editOrder(orderId, (order) => {
+    const fileNames = findEntry(order, entryId).photos.map((photo) => photo.fileName)
     order.entries = order.entries.filter((entry) => entry.id !== entryId)
+    return fileNames
   })
 }
 
 export function addPhoto(orderId: string, entryId: string, kind: PhotoKind, fileName: string) {
   return editOrder(orderId, (order) => {
-    findEntry(order, entryId).photos.push({ id: randomUUID(), kind, fileName })
+    findEntry(order, entryId).photos.push({ id: crypto.randomUUID(), kind, fileName })
   })
 }
 
-export function removePhoto(orderId: string, entryId: string, photoId: string) {
+export function removePhoto(orderId: string, entryId: string, photoId: string): Promise<string[]> {
   return editOrder(orderId, (order) => {
     const entry = findEntry(order, entryId)
+    const removed = entry.photos.filter((photo) => photo.id === photoId)
     entry.photos = entry.photos.filter((photo) => photo.id !== photoId)
+    return removed.map((photo) => photo.fileName)
   })
 }
 
 export function addItem(orderId: string, input: ItemInput) {
   return editOrder(orderId, (order) => {
-    order.items.push({ ...input, id: randomUUID() })
+    order.items.push({ ...input, id: crypto.randomUUID() })
   })
 }
 

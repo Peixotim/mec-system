@@ -11,7 +11,7 @@ export function VehicleList({ vehicles }: { vehicles: (Vehicle & { status: Vehic
       <ul className="grid gap-3 @xl:grid-cols-2">
         {vehicles.map((vehicle) => (
           <li key={vehicle.id}>
-            <Link href={`/veiculos/${vehicle.id}`} className="press lift group grid h-full gap-4 rounded-xl bg-surface p-5 shadow-card">
+            <Link href={`/vehicles/${vehicle.id}`} className="press lift group grid h-full gap-4 rounded-xl bg-surface p-5 shadow-card">
               <span className="flex items-start justify-between gap-3">
                 <PlateTag plate={vehicle.plate} />
                 <VehicleStatusBadge status={vehicle.status} />

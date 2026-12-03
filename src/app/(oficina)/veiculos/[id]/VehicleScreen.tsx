@@ -9,7 +9,7 @@ import { useDatabase } from "@/shared/data/store";
 import { listOrderSummaries } from "@/shared/data/summaries";
 import { getVehicle, vehicleStatus } from "@/shared/data/vehicles";
 import { buttonClasses } from "@/shared/ui/buttonClasses";
-import { Disclosure } from "@/shared/ui/Disclosure";
+import { Modal } from "@/shared/ui/Modal";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { OrderList } from "@/shared/ui/OrderList";
 import { workshopOrderRow } from "@/shared/ui/orderRow";
@@ -57,9 +57,9 @@ export function VehicleScreen({ id }: { id: string }) {
           <EmptyState icon={ClipboardList} title="Sem ordens ainda" description="Abra a primeira ordem de serviço deste veículo." />
         )}
       </Section>
-      <Disclosure title="Editar dados do veículo" icon={Pencil}>
+      <Modal title="Editar dados do veículo" icon={Pencil}>
         <VehicleForm customerId={vehicle.customerId} vehicle={vehicle} />
-      </Disclosure>
+      </Modal>
     </>
   );
 }

@@ -22,7 +22,7 @@ Server Components leem, Server Actions gravam. `shared/data` é o único código
 
 ## Design
 
-Derivado do Aperam COE Design System. Azul cobalto como cor de ação, neutros sem matiz, linhas finas. Bricolage Grotesque em títulos, Instrument Sans na interface. Tokens em `src/styles/tokens.css`, claro e escuro por `light-dark()`.
+Sistema da oficina Nippon Drive, com as cores do logo e estética inspirada na Apple: caixas encorpadas, cantos levemente arredondados, molas suaves. Vermelho `#E8121C` como cor de ação; claro em cinza-gelo, escuro em grafite, nunca branco ou preto puros. Fonte Inter. Tokens em `src/styles/tokens.css`, claro e escuro por `light-dark()`. Decisões em `docs/superpowers/specs/2026-12-03-redesign-nippon-drive-design.md`.
 
 ## Regras
 

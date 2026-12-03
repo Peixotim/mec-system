@@ -11,7 +11,7 @@ export function CustomerList({ customers }: { customers: (Customer & { plates: s
       <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
         {customers.map((customer, index) => (
           <li key={customer.id} style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }} className="animate-rise">
-            <Link href={`/clientes/${customer.id}`} className="press lift group flex h-full items-center gap-4 rounded-xl bg-surface p-4 shadow-card">
+            <Link href={`/customers/${customer.id}`} className="press lift group flex h-full items-center gap-4 rounded-xl bg-surface p-4 shadow-card">
               <Avatar name={customer.name} />
               <span className="grid min-w-0 flex-1 gap-2">
                 <span className="grid gap-0.5">

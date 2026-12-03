@@ -2,7 +2,7 @@
 
 import { CarFront, Smartphone } from 'lucide-react'
 import { TextField } from '@/shared/ui/TextField'
-import { signInCustomer } from '../actions'
+import { signInCustomer } from '../customerSignIn'
 import { SignInForm } from './SignInForm'
 
 const tall = 'h-16 lg:h-14'

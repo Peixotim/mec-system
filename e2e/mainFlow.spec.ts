@@ -12,17 +12,17 @@ async function pngPhoto(page: Page) {
 }
 
 async function signInStaff(page: Page, user: string, password: string) {
-  await page.goto('/entrar')
+  await page.goto('/login')
   await page.getByLabel('Usuário').fill(user)
   await page.getByLabel('Senha', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Entrar' }).click()
-  await page.waitForURL('**/painel')
+  await page.waitForURL('**/dashboard')
 }
 
 test('the shop documents and finishes an order, the client reads it without seeing costs', async ({ page, context }) => {
   await signInStaff(page, 'dono', 'nippon123')
 
-  await page.goto('/ordens/nova')
+  await page.goto('/orders/new')
   await page.getByLabel('Placa do veículo').fill('tst1e23')
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByLabel('Nome do cliente').fill('Cliente Teste')
@@ -34,7 +34,7 @@ test('the shop documents and finishes an order, the client reads it without seei
   await page.getByLabel('O que o cliente relatou').fill('Barulho na suspensão')
   await page.getByLabel('Quilometragem').fill('15000')
   await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click()
-  await page.waitForURL(/\/ordens\/[0-9a-f-]{36}$/)
+  await page.waitForURL(/\/orders\/[0-9a-f-]{36}$/)
 
   await page.getByRole('button', { name: 'Registrar serviço' }).click()
   await page.getByLabel('Serviço feito').fill('Troca de bieleta')
@@ -62,7 +62,7 @@ test('the shop documents and finishes an order, the client reads it without seei
 
   // Demo data lives in this browser, so the client is the same browser after the staff signs out.
   await page.getByRole('button', { name: 'Sair' }).click()
-  await page.waitForURL('**/entrar')
+  await page.waitForURL('**/login')
   const client = await context.newPage()
   await client.goto(new URL(link).pathname)
   await expect(client.getByRole('heading', { name: 'Seu Fiat Pulse está pronto' })).toBeVisible()
@@ -71,10 +71,10 @@ test('the shop documents and finishes an order, the client reads it without seei
   await expect(client.getByText('Bieleta', { exact: true })).toBeVisible()
   expect(await client.content()).not.toMatch(/97,31|9731|unitCost/)
 
-  await client.goto('/painel')
-  await expect(client).toHaveURL(/\/entrar$/)
+  await client.goto('/dashboard')
+  await expect(client).toHaveURL(/\/login$/)
 
-  await client.goto('/cliente/entrar')
+  await client.goto('/customer/login')
   await client.getByLabel('Celular com DDD').fill('31912345678')
   await client.getByLabel('Código de acesso').fill('482913')
   await client.getByRole('button', { name: 'Ver meus serviços' }).click()
@@ -93,14 +93,14 @@ test('the owner creates a mechanic access that never sees cost nor the team', as
   await expect(dialog).toBeHidden()
   await expect(page.getByText('@joao')).toBeVisible()
   await page.getByRole('button', { name: 'Sair' }).click()
-  await page.waitForURL('**/entrar')
+  await page.waitForURL('**/login')
 
   await signInStaff(page, 'joao', 'segredo1')
   await expect(page.getByRole('link', { name: 'Equipe' })).toHaveCount(0)
   await expect(page.getByText('Faturamento')).toHaveCount(0)
-  await page.goto('/equipe')
-  await expect(page).toHaveURL(/\/painel$/)
-  await page.goto('/ordens')
+  await page.goto('/team')
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await page.goto('/orders')
   await page.getByRole('link', { name: /ABC1D23/ }).click()
   await page.getByRole('link', { name: 'Orçamento' }).click()
   await expect(page.getByText('Total do cliente')).toBeVisible()

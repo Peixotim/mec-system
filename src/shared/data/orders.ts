@@ -3,6 +3,7 @@ import { insertCustomer } from './customers'
 import { DomainError } from './errors'
 import type { Database, OrderStatus, PhotoKind, QuoteItem, ServiceOrder } from './model'
 import type { CustomerInput, EntryInput, ItemInput, OrderInput, VehicleInput } from './schemas'
+import { formatOrderNumber } from '@/shared/lib/orderNumber'
 import { matchesSearch } from './search'
 import { readDatabase, updateDatabase } from './store'
 import { insertVehicle } from './vehicles'
@@ -18,7 +19,7 @@ export async function listOrders({ status, search = '', vehicleId }: OrderFilter
       return (
         (!status || order.status === status) &&
         (!vehicleId || order.vehicleId === vehicleId) &&
-        matchesSearch(search, [vehicle?.plate ?? '', vehicle?.model ?? '', owner?.name ?? '', String(order.number)])
+        matchesSearch(search, [vehicle?.plate ?? '', vehicle?.model ?? '', owner?.name ?? '', formatOrderNumber(order.number)])
       )
     })
     .sort((a, b) => b.number - a.number)
@@ -85,12 +86,13 @@ function findEntry(order: ServiceOrder, entryId: string) {
   return entry
 }
 
-export function setStatus(orderId: string, status: OrderStatus): Promise<void> {
+export function setStatus(orderId: string, from: OrderStatus, to: OrderStatus): Promise<void> {
   return updateDatabase((database) => {
     const order = findOrder(database, orderId)
-    if (order.status === status) return
-    order.status = status
-    order.finishedAt = status === 'finished' ? new Date().toISOString() : null
+    if (order.status === to) return
+    if (order.status !== from) throw new DomainError('A ordem mudou em outra tela. Recarregue a página.')
+    order.status = to
+    order.finishedAt = to === 'finished' ? new Date().toISOString() : null
   })
 }
 

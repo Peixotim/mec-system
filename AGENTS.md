@@ -21,9 +21,10 @@ Antes de mudar código, leia o `README.md` (system design). Antes de escrever c�
 ## Interface
 
 - Celular primeiro (390px), desktop igualmente cuidado, temas claro e escuro.
-- Só tokens semânticos. Controles de 36, 44 ou 52px, raios 8, 12 ou 20px, campos com 16px ou mais, alvos de toque de 44px ou mais.
+- Estética Apple: caixas pequenas e encorpadas, cor só onde importa, molas suaves (`press`, `ease-spring`).
+- Só tokens semânticos. Nunca `#FFFFFF` ou `#000000` puros. Controles de 44, 52 ou 56px, raios 10, 14, 18 ou 20px, campos com 16px ou mais, alvos de toque de 44px ou mais.
 - WCAG 2.2 AA, `prefers-reduced-motion` respeitado.
-- Sem emoji, sem gradiente decorativo, sem roxo.
+- Sem logo nas telas, sem emoji, sem gradiente decorativo, sem roxo.
 
 ## Git
 

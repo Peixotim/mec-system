@@ -3,6 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { IntakeForm } from "@/features/orders";
+import { Allowed } from "@/shared/auth/Allowed";
 import { getCustomer } from "@/shared/data/customers";
 import { useDatabase } from "@/shared/data/store";
 import { findVehicleByPlate } from "@/shared/data/vehicles";
@@ -15,6 +16,14 @@ import { PlateTag } from "@/shared/ui/PlateTag";
 import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
 
 export function NewOrderScreen({ typed }: { typed: string }) {
+  return (
+    <Allowed permission="order.open">
+      <NewOrder typed={typed} />
+    </Allowed>
+  );
+}
+
+function NewOrder({ typed }: { typed: string }) {
   const database = useDatabase();
   if (!database) return <WorkshopSkeleton />;
   const plate = normalizePlate(typed);

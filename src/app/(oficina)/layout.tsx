@@ -1,5 +1,6 @@
 import { LogOut } from "lucide-react";
-import { requireMechanic, signOut } from "@/features/auth";
+import { signOut } from "@/features/auth";
+import { requireMechanic } from "@/shared/auth/guards";
 import { MechanicShell } from "@/shared/ui/MechanicShell";
 
 export default async function WorkshopLayout({ children }: LayoutProps<"/">) {

@@ -6,8 +6,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { removeEntryAction } from '../actions'
 import { PhotoPair } from './PhotoPair'
 
-export function EntryList({ order }: { order: ServiceOrder }) {
-  const editable = order.status !== 'finished'
+export function EntryList({ order, editable }: { order: ServiceOrder; editable: boolean }) {
   if (!order.entries.length) {
     return <EmptyState icon={Wrench} title="Nenhum serviço registrado" description="Registre o que foi feito e anexe fotos de antes e depois." />
   }

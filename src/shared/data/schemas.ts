@@ -1,0 +1,65 @@
+import { z } from 'zod'
+import { parseMoney } from '@/shared/lib/money'
+import { normalizePhone } from '@/shared/lib/phone'
+import { normalizePlate } from '@/shared/lib/plate'
+
+function parsed<T>(parse: (input: string) => T | null, message: string) {
+  return z.string().transform((input, context) => {
+    const value = parse(input)
+    if (value !== null) return value
+    context.addIssue({ code: 'custom', message })
+    return z.NEVER
+  })
+}
+
+function text(min: number, max: number, message: string) {
+  return z.string().trim().min(min, message).max(max, `Use no máximo ${max} caracteres.`)
+}
+
+function integer(min: number, max: number, message: string) {
+  return parsed((input) => {
+    const digits = input.replace(/[.\s]/g, '')
+    const value = Number(digits)
+    return /^\d+$/.test(digits) && value >= min && value <= max ? value : null
+  }, message)
+}
+
+const money = parsed(parseMoney, 'Informe um valor como 120,50.')
+
+export const customerSchema = z.object({
+  name: text(2, 80, 'Informe o nome.'),
+  phone: parsed(normalizePhone, 'Informe o celular com DDD.'),
+})
+
+export const vehicleSchema = z.object({
+  plate: parsed(normalizePlate, 'Placa inválida. Use ABC1234 ou ABC1D23.'),
+  brand: text(1, 40, 'Informe a marca.'),
+  model: text(1, 40, 'Informe o modelo.'),
+  year: integer(1950, new Date().getFullYear() + 1, 'Informe um ano válido.'),
+})
+
+export const orderSchema = z.object({
+  complaint: text(3, 1000, 'Descreva o problema relatado.'),
+  mileageKm: integer(0, 3_000_000, 'Informe a quilometragem.'),
+})
+
+export const entrySchema = z.object({
+  title: text(2, 80, 'Informe o serviço feito.'),
+  description: text(0, 1000, ''),
+})
+
+export const itemSchema = z
+  .object({
+    description: text(1, 120, 'Descreva o item.'),
+    kind: z.enum(['part', 'labor'], 'Escolha peça ou mão de obra.'),
+    quantity: integer(1, 999, 'Quantidade de 1 a 999.'),
+    unitPrice: money,
+    unitCost: z.string().transform((input) => input.trim() || '0').pipe(money),
+  })
+  .transform(({ unitPrice, unitCost, ...item }) => ({ ...item, unitPriceCents: unitPrice, unitCostCents: unitCost }))
+
+export type CustomerInput = z.infer<typeof customerSchema>
+export type VehicleInput = z.infer<typeof vehicleSchema>
+export type OrderInput = z.infer<typeof orderSchema>
+export type EntryInput = z.infer<typeof entrySchema>
+export type ItemInput = z.infer<typeof itemSchema>

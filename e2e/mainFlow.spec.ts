@@ -14,7 +14,7 @@ async function pngPhoto(page: Page) {
 test('mechanic documents and finishes an order, the client reads it without seeing costs', async ({ page, browser }) => {
   await page.goto('/entrar')
   await page.getByLabel('Usuário').fill('mecanico')
-  await page.getByLabel('Senha').fill('e2epassword')
+  await page.getByLabel('Senha', { exact: true }).fill('e2epassword')
   await page.getByRole('button', { name: 'Entrar' }).click()
   await page.waitForURL('**/painel')
 

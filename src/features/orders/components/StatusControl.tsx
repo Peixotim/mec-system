@@ -22,7 +22,7 @@ const advances: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>>
   awaitingApproval: { to: 'inProgress', label: 'Aprovado, iniciar serviço' },
 }
 
-export function StatusControl({ orderId, status }: { orderId: string; status: OrderStatus }) {
+export function StatusControl({ orderId, status, editable }: { orderId: string; status: OrderStatus; editable: boolean }) {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const advance = advances[status]
@@ -52,7 +52,7 @@ export function StatusControl({ orderId, status }: { orderId: string; status: Or
         Andamento
       </h2>
       <StageMeter status={status} labeled />
-      {status === 'finished' ? (
+      {!editable ? null : status === 'finished' ? (
         <ConfirmDialog
           trigger={
             <>

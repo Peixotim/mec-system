@@ -1,6 +1,6 @@
 # Back-end da oficina (mec-system-back)
 
-Data: 2026-12-03. Status: aguardando aprovação.
+Data: 2026-12-03. Status: aprovado.
 
 Legenda: **(decidido)** escolhido pelo dono do produto; **(proposta)** escolha da engenharia, válida até alguém contestar.
 
@@ -123,7 +123,8 @@ Não há cadastro aberto nem acesso de exemplo. Um comando cria o primeiro dono 
 | Rota | Quem |
 | --- | --- |
 | `POST auth/staff/login`, `POST auth/customer/login`, `POST auth/refresh` | público |
-| `POST auth/logout`, `GET auth/me` | logado |
+| `GET auth/me` | logado |
+| `POST auth/logout` | público, repetível |
 | `GET, POST staff`; `PATCH, DELETE staff/:id` | `team.manage` |
 | `GET customers`, `GET customers/:id` | equipe |
 | `POST customers`, `PATCH customers/:id` | `customers.write` |

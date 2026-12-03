@@ -1,5 +1,6 @@
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { getCustomer } from '@/shared/data/customers'
 import { requiredEnv } from './env'
 import { signSession, verifySession, type Session } from './session'
 
@@ -30,6 +31,6 @@ export async function requireMechanic(): Promise<void> {
 
 export async function requireCustomer(): Promise<string> {
   const session = await readSession('customer')
-  if (session?.role !== 'customer') redirect('/cliente/entrar')
+  if (session?.role !== 'customer' || !(await getCustomer(session.customerId))) redirect('/cliente/entrar')
   return session.customerId
 }

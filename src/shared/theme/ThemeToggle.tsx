@@ -15,7 +15,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
-      className="grid size-11 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg"
+      className="press grid size-11 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg"
     >
       <Icon size={20} aria-hidden />
     </button>

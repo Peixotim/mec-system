@@ -46,6 +46,13 @@
   --animate-shake: shake 0.4s var(--ease-out);
   --animate-swap: swap 0.2s var(--ease-out) both;
   --animate-grow: grow 0.9s var(--ease-out) both;
+  --animate-pop: pop 0.45s var(--spring-stamp) both;
+
+  @keyframes pop {
+    from {
+      scale: 0;
+    }
+  }
 
   @keyframes grow {
     from {
@@ -229,6 +236,13 @@
   @keyframes ringIn {
     from {
       stroke-dasharray: 0 100;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .signInFields input:focus:not([inputmode="numeric"]) {
+      translate: 0 -2px;
+      scale: 1.01;
     }
   }
 

@@ -16,7 +16,7 @@ function newOrder() {
 }
 
 const intake = {
-  customer: { name: 'Marina', phone: '31988887777' },
+  customer: { name: 'Marina', phone: '31988887777', accessCode: '123456' },
   vehicle: { plate: 'NEW1A23', brand: 'Fiat', model: 'Uno', year: 2012 },
   order: { complaint: 'Revisão', mileageKm: 90000 },
 }
@@ -47,7 +47,7 @@ test('intake with a duplicated plate creates nothing', async () => {
   const counts = () => [listCustomers(readDatabase()).length, listVehicles(readDatabase()).length]
   const before = counts()
   await expect(
-    createIntake({ ...intake, customer: { name: 'Other', phone: '31900001111' }, vehicle: { ...intake.vehicle, plate: 'ABC1D23' } }),
+    createIntake({ ...intake, customer: { name: 'Other', phone: '31900001111', accessCode: '123456' }, vehicle: { ...intake.vehicle, plate: 'ABC1D23' } }),
   ).rejects.toBeInstanceOf(DomainError)
   expect(counts()).toEqual(before)
 })

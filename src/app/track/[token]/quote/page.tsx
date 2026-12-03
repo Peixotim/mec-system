@@ -3,6 +3,6 @@ import { PublicOrderScreen } from "../PublicOrderScreen";
 
 export const metadata: Metadata = { title: "Orçamento" };
 
-export default async function PublicQuotePage({ params }: PageProps<"/os/[token]/orcamento">) {
+export default async function PublicQuotePage({ params }: PageProps<"/track/[token]/quote">) {
   return <PublicOrderScreen token={(await params).token} view="quote" />;
 }

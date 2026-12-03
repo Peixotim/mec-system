@@ -15,12 +15,12 @@ export function NarrowPage({ children, ...header }: NarrowPageProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-glass backdrop-blur-xl print:hidden">
-        <div className="mx-auto flex w-full max-w-lg items-center justify-between py-2 pr-2 pl-5">
+        <div className="mx-auto flex w-full max-w-lg items-center justify-between py-2 pr-2 pl-5 lg:max-w-5xl lg:py-3 lg:pl-4">
           <span className="font-label text-[13px] font-bold tracking-[0.12em] uppercase">{shopName}</span>
           <ThemeToggle />
         </div>
       </header>
-      <main className="mx-auto grid w-full max-w-lg content-start gap-6 px-4 pt-6 pb-10">
+      <main className="mx-auto grid w-full max-w-lg content-start gap-6 px-4 pt-6 pb-10 lg:max-w-5xl lg:gap-8 lg:pt-12 lg:pb-16">
         <PageHeader {...header} />
         {children}
       </main>

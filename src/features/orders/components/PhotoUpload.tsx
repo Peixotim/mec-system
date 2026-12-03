@@ -22,7 +22,7 @@ export function PhotoUpload({ label, tall, ...target }: PhotoUploadProps) {
       if (!photo) return setError('Não foi possível ler esta foto. Envie em JPG ou PNG.')
       const form = new FormData()
       form.set('photo', photo)
-      const result = await addPhotoAction(target, form).catch(() => ({ error: 'O envio falhou. Confira a conexão e tente de novo.' }))
+      const result = await addPhotoAction(target, form).catch(() => ({ error: 'Não foi possível salvar a foto neste navegador.' }))
       setError(result.error)
     })
   }

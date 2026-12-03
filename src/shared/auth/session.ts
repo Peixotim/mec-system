@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-export type Session = { role: 'mechanic' } | { role: 'customer'; customerId: string }
+export type Session = { role: 'mechanic' }
 
 const signature = (payload: string, secret: string) => createHmac('sha256', secret).update(payload).digest('base64url')
 

@@ -1,7 +1,8 @@
 'use client'
 
 import { AlertCircle } from 'lucide-react'
-import { startTransition, useActionState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { startTransition, useActionState, useState, type ReactNode } from 'react'
 import { initialActionState, type ActionState } from '@/shared/lib/actionState'
 import { SubmitButton } from '@/shared/ui/SubmitButton'
 
@@ -10,11 +11,18 @@ type SignInFormProps = {
   submitLabel: string
   pendingLabel: string
   footnote: string
-  children: ReactNode
+  children: ReactNode | ((refusals: number) => ReactNode)
 }
 
 export function SignInForm({ action, submitLabel, pendingLabel, footnote, children }: SignInFormProps) {
-  const [state, dispatch, pending] = useActionState(action, initialActionState)
+  const router = useRouter()
+  const [refusals, setRefusals] = useState(0)
+  const [state, dispatch, pending] = useActionState(async (previous: ActionState, form: FormData) => {
+    const next = await action(previous, form)
+    if (next.redirectTo) router.push(next.redirectTo)
+    if (next.error) setRefusals((count) => count + 1)
+    return next
+  }, initialActionState)
 
   return (
     <form
@@ -24,17 +32,17 @@ export function SignInForm({ action, submitLabel, pendingLabel, footnote, childr
         const data = new FormData(event.currentTarget)
         startTransition(() => dispatch(data))
       }}
-      className="grid animate-rise gap-5"
+      className="signInFields group/form grid animate-rise gap-5"
     >
-      {children}
+      {typeof children === 'function' ? children(refusals) : children}
       {state.error && (
-        <p role="alert" className="flex animate-shake items-center gap-2 rounded-lg bg-soft px-4 py-3 text-sm font-semibold text-onsoft">
+        <p key={refusals} role="alert" className="flex animate-shake items-center gap-2 rounded-lg bg-soft px-4 py-3 text-sm font-semibold text-onsoft">
           <AlertCircle size={18} aria-hidden className="shrink-0" />
           {state.error}
         </p>
       )}
       <div className="grid gap-4 pt-1">
-        <SubmitButton pending={pending} label={submitLabel} pendingLabel={pendingLabel} className="h-16 w-full lg:h-14" />
+        <SubmitButton pending={pending} label={submitLabel} pendingLabel={pendingLabel} className="h-16 w-full group-invalid/form:opacity-45 group-invalid/form:shadow-none lg:h-14" />
         <p className="text-center text-[13px] text-muted">{footnote}</p>
       </div>
     </form>

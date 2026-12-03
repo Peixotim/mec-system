@@ -1,19 +1,22 @@
 import { expect, test } from 'vitest'
-import { withTempData } from '@/test/tempData'
+import { withSampleData } from '@/test/sampleData'
 import { listCustomers } from './customers'
 import { DomainError } from './errors'
-import { addEntry, createIntake, createOrder, getOrder, listOrders, orderTotals, setStatus } from './orders'
+import { addEntry, addPhoto, createIntake, createOrder, getOrder, listOrders, orderTotals, removeEntry, setStatus } from './orders'
+import { readDatabase } from './store'
 import { findVehicleByPlate, listVehicles } from './vehicles'
 
-withTempData()
+withSampleData()
 
-async function newOrder() {
-  const vehicle = await findVehicleByPlate('ABC1D23')
+const current = (orderId: string) => getOrder(readDatabase(), orderId)
+
+function newOrder() {
+  const vehicle = findVehicleByPlate(readDatabase(), 'ABC1D23')
   return createOrder({ vehicleId: vehicle!.id, complaint: 'Barulho', mileageKm: 1000 })
 }
 
 const intake = {
-  customer: { name: 'Marina', phone: '31988887777' },
+  customer: { name: 'Marina', phone: '31988887777', accessCode: '123456' },
   vehicle: { plate: 'NEW1A23', brand: 'Fiat', model: 'Uno', year: 2012 },
   order: { complaint: 'Revisão', mileageKm: 90000 },
 }
@@ -22,30 +25,31 @@ test('finished order rejects changes and stays intact', async () => {
   const order = await newOrder()
   await setStatus(order.id, 'open', 'finished')
   await expect(addEntry(order.id, { title: 'x', description: '' })).rejects.toBeInstanceOf(DomainError)
-  expect((await getOrder(order.id))?.entries).toEqual(order.entries)
+  expect(current(order.id)?.entries).toEqual(order.entries)
 })
 
 test('finishing stamps the date and reopening clears it', async () => {
   const order = await newOrder()
   await setStatus(order.id, 'open', 'finished')
-  expect((await getOrder(order.id))?.finishedAt).not.toBeNull()
+  expect(current(order.id)?.finishedAt).not.toBeNull()
   await setStatus(order.id, 'finished', 'inProgress')
-  expect((await getOrder(order.id))?.finishedAt).toBeNull()
+  expect(current(order.id)?.finishedAt).toBeNull()
 })
 
 test('intake creates vehicle and order, reusing the customer with the same phone', async () => {
-  const customers = (await listCustomers()).length
+  const customers = listCustomers(readDatabase()).length
   const order = await createIntake(intake)
-  expect((await listCustomers()).length).toBe(customers)
-  expect((await findVehicleByPlate('NEW1A23'))?.id).toBe(order.vehicleId)
+  expect(listCustomers(readDatabase()).length).toBe(customers)
+  expect(findVehicleByPlate(readDatabase(), 'NEW1A23')?.id).toBe(order.vehicleId)
 })
 
 test('intake with a duplicated plate creates nothing', async () => {
-  const before = [(await listCustomers()).length, (await listVehicles()).length]
+  const counts = () => [listCustomers(readDatabase()).length, listVehicles(readDatabase()).length]
+  const before = counts()
   await expect(
-    createIntake({ ...intake, customer: { name: 'Other', phone: '31900001111' }, vehicle: { ...intake.vehicle, plate: 'ABC1D23' } }),
+    createIntake({ ...intake, customer: { name: 'Other', phone: '31900001111', accessCode: '123456' }, vehicle: { ...intake.vehicle, plate: 'ABC1D23' } }),
   ).rejects.toBeInstanceOf(DomainError)
-  expect([(await listCustomers()).length, (await listVehicles()).length]).toEqual(before)
+  expect(counts()).toEqual(before)
 })
 
 test('totals multiply by quantity and expose margin', () => {
@@ -56,19 +60,28 @@ test('totals multiply by quantity and expose margin', () => {
 test('a stale screen cannot undo the finish of an order', async () => {
   const order = await newOrder()
   await setStatus(order.id, 'open', 'finished')
-  const finished = await getOrder(order.id)
+  const finished = current(order.id)
   await expect(setStatus(order.id, 'open', 'awaitingApproval')).rejects.toBeInstanceOf(DomainError)
-  expect(await getOrder(order.id)).toEqual(finished)
+  expect(current(order.id)).toEqual(finished)
 })
 
 test('finishing twice keeps the first finish date', async () => {
   const order = await newOrder()
   await setStatus(order.id, 'open', 'finished')
-  const finished = await getOrder(order.id)
+  const finished = current(order.id)
   await setStatus(order.id, 'open', 'finished')
-  expect(await getOrder(order.id)).toEqual(finished)
+  expect(current(order.id)).toEqual(finished)
 })
 
-test('an order is found by the number as shown on screen', async () => {
-  expect((await listOrders({ search: '0002' })).map((order) => order.number)).toEqual([2])
+test('an order is found by the number as shown on screen', () => {
+  expect(listOrders(readDatabase(), { search: '0002' }).map((order) => order.number)).toEqual([2])
+})
+
+test('removing a service hands back its photo files to delete', async () => {
+  const order = await newOrder()
+  await addEntry(order.id, { title: 'Freio', description: '' })
+  const entryId = current(order.id)!.entries[0].id
+  await addPhoto(order.id, entryId, 'before', 'photo.jpg')
+  expect(await removeEntry(order.id, entryId)).toEqual(['photo.jpg'])
+  expect(current(order.id)?.entries).toEqual([])
 })

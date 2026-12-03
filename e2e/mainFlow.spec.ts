@@ -11,7 +11,7 @@ async function pngPhoto(page: Page) {
   return { name: 'before.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') }
 }
 
-test('mechanic documents and finishes an order, the client reads it without seeing costs', async ({ page, browser }) => {
+test('mechanic documents and finishes an order, the client reads it without seeing costs', async ({ page, context }) => {
   await page.goto('/entrar')
   await page.getByLabel('Usuário').fill('mecanico')
   await page.getByLabel('Senha', { exact: true }).fill('e2epassword')
@@ -23,6 +23,7 @@ test('mechanic documents and finishes an order, the client reads it without seei
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByLabel('Nome do cliente').fill('Cliente Teste')
   await page.getByLabel('Celular com DDD').fill('(31) 91234-5678')
+  await page.getByLabel('Código de acesso').fill('482913')
   await page.getByLabel('Marca').fill('Fiat')
   await page.getByLabel('Modelo').fill('Pulse')
   await page.getByLabel('Ano').fill('2024')
@@ -50,7 +51,9 @@ test('mechanic documents and finishes an order, the client reads it without seei
   await page.getByRole('dialog').getByRole('button', { name: 'Finalizar' }).click()
   const link = await page.getByLabel('Link do cliente').inputValue()
 
-  const client = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage()
+  // Demo data lives in this browser, so the client is the same browser without the mechanic session.
+  await context.clearCookies()
+  const client = await context.newPage()
   await client.goto(new URL(link).pathname)
   await expect(client.getByRole('heading', { name: 'Seu Fiat Pulse está pronto' })).toBeVisible()
   await expect(client.getByRole('img', { name: 'Antes: Troca de bieleta' })).toBeVisible()
@@ -62,8 +65,8 @@ test('mechanic documents and finishes an order, the client reads it without seei
   await expect(client).toHaveURL(/\/entrar$/)
 
   await client.goto('/cliente/entrar')
-  await client.getByLabel('Placa do carro').fill('TST1E23')
   await client.getByLabel('Celular com DDD').fill('31912345678')
+  await client.getByLabel('Código de acesso').fill('482913')
   await client.getByRole('button', { name: 'Ver meus serviços' }).click()
   await expect(client.getByRole('link', { name: /Barulho na suspensão/ })).toBeVisible()
 })

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { customerSchema, itemSchema, orderSchema, vehicleSchema } from './schemas'
 
 test('form strings are normalized', () => {
-  expect(customerSchema.parse({ name: ' Ana ', phone: '(31) 98888-7777' })).toEqual({ name: 'Ana', phone: '31988887777' })
+  expect(customerSchema.parse({ name: ' Ana ', phone: '(31) 98888-7777', accessCode: ' 123456 ' })).toEqual({ name: 'Ana', phone: '31988887777', accessCode: '123456' })
   expect(vehicleSchema.parse({ plate: 'abc-1d23', brand: 'VW', model: 'Gol', year: '2015' }).plate).toBe('ABC1D23')
   expect(orderSchema.parse({ complaint: 'Freio', mileageKm: '45.000' }).mileageKm).toBe(45000)
   expect(itemSchema.parse({ description: 'Óleo', kind: 'part', quantity: '2', unitPrice: '45,50', unitCost: '' })).toEqual({

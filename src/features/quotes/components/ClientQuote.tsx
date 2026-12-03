@@ -12,7 +12,7 @@ export function ClientQuote({ order }: { order: ClientOrder }) {
   }
 
   return (
-    <div className="grid gap-4 tabular-nums">
+    <div className="grid gap-4 tabular-nums lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
       <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface shadow-card">
         {order.items.map((item, index) => {
           const Icon = kindIcons[item.kind]
@@ -32,7 +32,7 @@ export function ClientQuote({ order }: { order: ClientOrder }) {
           )
         })}
       </ul>
-      <p className="grid gap-1 rounded-xl bg-fg p-5 text-page shadow-card [--kicker-color:color-mix(in_oklab,var(--bg-page)_72%,transparent)]">
+      <p className="grid gap-1 rounded-xl bg-fg p-5 text-page shadow-card lg:sticky lg:top-24 [--kicker-color:color-mix(in_oklab,var(--bg-page)_72%,transparent)]">
         <span className="kicker">Total</span>
         <span className="font-display text-[2.75rem] leading-none font-extrabold tracking-[-0.045em]">{formatMoney(order.totalCents)}</span>
       </p>

@@ -1,6 +1,3 @@
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
 const port = 3117
@@ -16,7 +13,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 240_000,
     env: {
-      DATA_DIR: mkdtempSync(path.join(tmpdir(), 'workshopE2e')),
       MECHANIC_USER: 'mecanico',
       MECHANIC_PASSWORD: 'e2epassword',
       SESSION_SECRET: 'e2esecret',

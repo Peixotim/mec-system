@@ -1,4 +1,4 @@
-export type Customer = { id: string; name: string; phone: string; createdAt: string }
+export type Customer = { id: string; name: string; phone: string; accessCode: string; createdAt: string }
 
 export type Vehicle = {
   id: string

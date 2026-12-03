@@ -13,7 +13,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, zod, lucid
 ```
 src/
   app/          rotas finas: buscam dados e compõem
-  features/     auth, customers, vehicles, orders, quotes, team
+  features/     auth, customers, vehicles, orders, quotes, team, shop
   shared/       ui, theme, auth, data, lib
 ```
 
@@ -47,6 +47,28 @@ A matriz fica em `src/shared/auth/permissions.ts`. As telas escondem o que o pap
 
 Acessos de exemplo, todos com a senha `nippon123`: `dono`, `mecanico`, `atendente`, `financeiro`.
 
+## Rotas
+
+Caminhos e parâmetros em inglês; textos em português.
+
+| Rota | Quem usa |
+|---|---|
+| `/` | Página pública da oficina: endereço e horários |
+| `/login`, `/customer/login` | Entrada da equipe e do cliente |
+| `/dashboard`, `/orders`, `/customers`, `/vehicles`, `/team` | Oficina |
+| `/customer` | Área do cliente |
+| `/track/[token]` | Link do QR code |
+
+Os endereços antigos (`/entrar`, `/cliente/entrar`, `/painel`, `/os/...`) redirecionam em `next.config.ts`.
+
+## Busca e compartilhamento
+
+- Dados da oficina (endereço, horários, descrição) em `src/shared/config.ts`. A página, os metadados e os dados estruturados saem de lá; o texto da imagem de compartilhamento e o `opengraph-image.alt.txt` são fixos.
+- Só a página `/` entra nos buscadores. As demais levam `noindex`; `robots.ts` ainda bloqueia a área interna.
+- Link no WhatsApp: título e descrição por rota, imagem em `src/app/opengraph-image.jpg` (1200×630).
+- Dados estruturados `AutoRepair` (schema.org) na página `/`.
+- Ícones: `favicon.ico`, `icon.png` e `apple-icon.png` em `src/app`, e `icon-192.png` e `icon-512.png` em `public`.
+
 ## Desenvolvimento
 
 ```bash
@@ -72,7 +94,7 @@ Para zerar e voltar aos dados de exemplo, use "Restaurar exemplo" no fim do pain
 
 ## Publicar na Vercel
 
-Importe o repositório na Vercel (Next.js). Não há variáveis de ambiente.
+Importe o repositório na Vercel (Next.js). Nenhuma variável é obrigatória: o endereço absoluto dos links vem do domínio de produção da Vercel. Com domínio próprio, cadastre `NEXT_PUBLIC_SITE_URL` (ex.: `https://www.exemplo.com.br`) e publique de novo.
 
 ## Limites do protótipo
 

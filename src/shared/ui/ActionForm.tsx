@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useRef, type ReactNode } from 'react'
 import { initialActionState, type ActionState } from '@/shared/lib/actionState'
-import { buttonClasses } from './buttonClasses'
+import { SubmitButton } from './SubmitButton'
 
 type ActionFormProps = {
   action: (state: ActionState, form: FormData) => Promise<ActionState>
@@ -36,9 +36,7 @@ export function ActionForm({ action, submitLabel, pendingLabel = 'Salvando…', 
       <p role="alert" className="text-sm font-medium text-danger empty:hidden">
         {state.error}
       </p>
-      <button type="submit" disabled={pending} className={buttonClasses('primary', 'lg')}>
-        {pending ? pendingLabel : submitLabel}
-      </button>
+      <SubmitButton pending={pending} label={submitLabel} pendingLabel={pendingLabel} />
     </form>
   )
 }

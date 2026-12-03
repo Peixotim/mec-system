@@ -2,8 +2,8 @@ import type { Customer, Database, QuoteItem, ServiceEntry, ServiceOrder, Vehicle
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
 
-function customer(name: string, phone: string): Customer {
-  return { id: crypto.randomUUID(), name, phone, createdAt: daysAgo(90) }
+function customer(name: string, phone: string, accessCode: string): Customer {
+  return { id: crypto.randomUUID(), name, phone, accessCode, createdAt: daysAgo(90) }
 }
 
 function vehicle(owner: Customer, plate: string, brand: string, model: string, year: number): Vehicle {
@@ -41,9 +41,9 @@ function order(number: number, age: number, seed: OrderSeed): ServiceOrder {
 }
 
 export function seedDatabase(): Database {
-  const marina = customer('Marina Souza', '31988887777')
-  const carlos = customer('Carlos Lima', '31977776666')
-  const ana = customer('Ana Prado', '31966665555')
+  const marina = customer('Marina Souza', '31988887777', '246810')
+  const carlos = customer('Carlos Lima', '31977776666', '135790')
+  const ana = customer('Ana Prado', '31966665555', '112233')
   const civic = vehicle(marina, 'ABC1D23', 'Honda', 'Civic', 2019)
   const argo = vehicle(carlos, 'QRT4F08', 'Fiat', 'Argo', 2021)
   const gol = vehicle(ana, 'JKL9B11', 'Volkswagen', 'Gol', 2015)

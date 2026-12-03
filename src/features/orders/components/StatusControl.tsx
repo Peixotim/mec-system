@@ -25,7 +25,7 @@ export function StatusControl({ orderId, status }: { orderId: string; status: Or
         message="Ela volta para Em execução e pode ser alterada."
         confirmLabel="Reabrir"
         tone="primary"
-        action={setStatusAction.bind(null, orderId, 'inProgress')}
+        action={setStatusAction.bind(null, orderId, status, 'inProgress')}
       />
     )
   }
@@ -41,7 +41,7 @@ export function StatusControl({ orderId, status }: { orderId: string; status: Or
             disabled={pending}
             onChange={(event) => {
               const next = event.target.value as OrderStatus
-              startTransition(async () => setError((await setStatusAction(orderId, next)).error))
+              startTransition(async () => setError((await setStatusAction(orderId, status, next)).error))
             }}
           >
             {workingStatuses.map((option) => (
@@ -59,7 +59,7 @@ export function StatusControl({ orderId, status }: { orderId: string; status: Or
         message="O veículo passa a constar como pronto e o QR code do cliente é liberado."
         confirmLabel="Finalizar"
         tone="primary"
-        action={setStatusAction.bind(null, orderId, 'finished')}
+        action={setStatusAction.bind(null, orderId, status, 'finished')}
       />
       <p role="alert" className="text-sm font-medium text-danger empty:hidden">
         {error}

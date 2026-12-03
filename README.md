@@ -1,6 +1,6 @@
 # Sistema da oficina
 
-Protótipo navegável: o mecânico cadastra clientes e veículos, abre ordens de serviço, documenta o trabalho com fotos, monta o orçamento e finaliza. O cliente vê o resultado por QR code ou entrando com celular e código de acesso de 6 números.
+Protótipo navegável: a oficina cadastra clientes e veículos, abre ordens de serviço, documenta o trabalho com fotos, monta o orçamento e finaliza. O cliente vê o resultado por QR code ou entrando com celular e código de acesso de 6 números.
 
 Especificação completa: `docs/superpowers/specs/2026-12-03-prototipo-oficina-design.md`.
 
@@ -13,11 +13,11 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, zod, lucid
 ```
 src/
   app/          rotas finas: buscam dados e compõem
-  features/     auth, customers, vehicles, orders, quotes
+  features/     auth, customers, vehicles, orders, quotes, team
   shared/       ui, theme, auth, data, lib
 ```
 
-Modo demonstração: os dados ficam no navegador de cada visitante (`localStorage`, fotos em `IndexedDB`), começando com um exemplo. As páginas do servidor conferem o login do mecânico e as telas leem os dados no navegador. `shared/data` é o único código que sabe onde os dados moram; o back em NestJS substitui essa camada.
+Modo demonstração: os dados ficam no navegador de cada visitante (`localStorage`, fotos em `IndexedDB`), começando com um exemplo. Logins, permissões e leitura dos dados acontecem no navegador. `shared/data` é o único código que sabe onde os dados moram; o back em NestJS substitui essa camada.
 
 ## Design
 
@@ -30,11 +30,27 @@ Sistema da oficina Nippon Drive, com as cores do logo. Visual inspirado no Komad
 - QR code existe só em OS concluída.
 - O cliente nunca recebe custo nem margem.
 
+## Equipe e papéis
+
+| | Dono | Mecânico | Atendente | Financeiro |
+|---|---|---|---|---|
+| Serviços e fotos | sim | sim | ver | ver |
+| Mudar andamento | sim | sim | sim | não |
+| Abrir ordem | sim | sim | sim | não |
+| Clientes e carros | sim | ver | sim | ver |
+| Preço do orçamento | sim | ver | sim | sim |
+| Custo e margem | sim | não | não | sim |
+| Faturamento | sim | não | não | sim |
+| Equipe (logins) | sim | não | não | não |
+
+A matriz fica em `src/shared/auth/permissions.ts`. As telas escondem o que o papel não pode, e as ações conferem de novo antes de gravar.
+
+Acessos de exemplo, todos com a senha `nippon123`: `dono`, `mecanico`, `atendente`, `financeiro`.
+
 ## Desenvolvimento
 
 ```bash
 pnpm install
-cp .env.example .env.local   # troque as senhas
 pnpm dev
 pnpm lint && pnpm typecheck && pnpm test
 pnpm exec playwright install chromium   # uma vez
@@ -48,7 +64,7 @@ pnpm e2e
 3. Descubra o IP do notebook com `ipconfig` (linha "Endereço IPv4").
 4. Se o celular não abrir, libere o Node.js no Firewall do Windows para redes privadas.
 5. Abra `http://IP:3000` no celular. Não use `localhost`: o QR code aponta para o endereço que está aberto.
-6. Entre como mecânico com o usuário e a senha do `.env.local`.
+6. Entre com `dono` e a senha `nippon123`. Em "Equipe", crie o acesso de cada pessoa e troque as senhas.
 7. Roteiro: Nova ordem com a placa do carro dele, registrar um serviço com foto de antes e depois, lançar o orçamento, finalizar e abrir "Ver como o cliente".
 8. Entrada do cliente com dados de exemplo: celular `31988887777`, código `246810`.
 
@@ -56,12 +72,12 @@ Para zerar e voltar aos dados de exemplo, use "Restaurar exemplo" no fim do pain
 
 ## Publicar na Vercel
 
-1. Importe o repositório na Vercel (Next.js, sem configuração extra).
-2. Cadastre `MECHANIC_USER`, `MECHANIC_PASSWORD` e `SESSION_SECRET` nas variáveis de ambiente.
+Importe o repositório na Vercel (Next.js). Não há variáveis de ambiente.
 
 ## Limites do protótipo
 
 - Dados só no navegador: o QR code e a área do cliente funcionam apenas no navegador onde a ordem foi criada.
+- Logins da equipe e papéis são conferidos no navegador, e cada aparelho tem a sua própria equipe. Não é segurança real: quem abre as ferramentas do navegador alcança os dados, e a senha de exemplo é pública. No sistema real, login, papéis e limite de tentativas ficam no servidor.
 - Acesso do cliente por celular e código é conferido no navegador. No sistema real, conferir no servidor, com limite de tentativas e código guardado com hash.
-- O custo interno fica no navegador de quem usa a demonstração. Com back-end real, ele não sai do servidor.
+- O custo interno fica no navegador de quem usa a demonstração, mesmo para papéis que não o veem na tela. Com back-end real, ele não sai do servidor.
 - Quem tem o link do QR code vê aquela ordem, sem custos e sem telefone.

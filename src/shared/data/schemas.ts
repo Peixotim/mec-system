@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { roles } from '@/shared/auth/permissions'
 import { accessCodeLength, generateAccessCode } from '@/shared/lib/accessCode'
 import { parseMoney } from '@/shared/lib/money'
 import { normalizePhone } from '@/shared/lib/phone'
@@ -40,6 +41,21 @@ export const customerSchema = z.object({
   phone: parsed(normalizePhone, 'Informe o celular com DDD.'),
 })
 
+export const staffSchema = z.object({
+  name: text(2, 80, 'Informe o nome.'),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9.]{3,30}$/, 'Usuário: de 3 a 30 letras, números ou ponto.'),
+  role: z.enum(roles, 'Escolha o papel.'),
+  password: z
+    .string()
+    .max(100, 'Use no máximo 100 caracteres.')
+    .default('')
+    .refine((value) => value === '' || value.length >= 6, 'A senha precisa de 6 caracteres ou mais.'),
+})
+
 export const vehicleSchema = z.object({
   plate: parsed(normalizePlate, 'Placa inválida. Use ABC1234 ou ABC1D23.'),
   brand: text(1, 40, 'Informe a marca.'),
@@ -68,6 +84,7 @@ export const itemSchema = z
   .transform(({ unitPrice, unitCost, ...item }) => ({ ...item, unitPriceCents: unitPrice, unitCostCents: unitCost }))
 
 export type CustomerInput = z.infer<typeof customerSchema>
+export type StaffInput = z.infer<typeof staffSchema>
 export type VehicleInput = z.infer<typeof vehicleSchema>
 export type OrderInput = z.infer<typeof orderSchema>
 export type EntryInput = z.infer<typeof entrySchema>

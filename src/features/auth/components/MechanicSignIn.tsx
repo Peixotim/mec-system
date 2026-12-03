@@ -1,14 +1,15 @@
 'use client'
 
-import { ActionForm } from '@/shared/ui/ActionForm'
-import { TextField } from '@/shared/ui/TextField'
+import { FloatingField } from '@/shared/ui/FloatingField'
+import { PasswordField } from '@/shared/ui/PasswordField'
 import { signInMechanic } from '../actions'
+import { SignInForm } from './SignInForm'
 
 export function MechanicSignIn() {
   return (
-    <ActionForm action={signInMechanic} submitLabel="Entrar" pendingLabel="Entrando…">
-      <TextField label="Usuário" name="user" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
-      <TextField label="Senha" name="password" type="password" autoComplete="current-password" enterKeyHint="done" required />
-    </ActionForm>
+    <SignInForm action={signInMechanic} submitLabel="Entrar" pendingLabel="Entrando" footnote="Acesso exclusivo da oficina.">
+      <FloatingField label="Usuário" name="user" autoComplete="username" autoCapitalize="none" spellCheck={false} enterKeyHint="next" required />
+      <PasswordField label="Senha" name="password" autoComplete="current-password" enterKeyHint="done" required />
+    </SignInForm>
   )
 }

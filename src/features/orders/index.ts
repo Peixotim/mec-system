@@ -1,3 +1,6 @@
 export { DashboardStats } from './components/DashboardStats'
+export { EntryForm } from './components/EntryForm'
+export { EntryList } from './components/EntryList'
 export { IntakeForm } from './components/IntakeForm'
+export { StatusControl } from './components/StatusControl'
 export { dashboardStats } from './stats'

@@ -15,10 +15,9 @@ src/
   app/          rotas finas: buscam dados e compõem
   features/     auth, customers, vehicles, orders, quotes
   shared/       ui, theme, auth, data, lib
-data/           db.json e fotos, fora do git
 ```
 
-Server Components leem, Server Actions gravam. `shared/data` é o único código que sabe onde os dados moram; o back em NestJS substitui essa camada.
+Modo demonstração: os dados ficam no navegador de cada visitante (`localStorage`, fotos em `IndexedDB`), começando com um exemplo. As páginas do servidor conferem o login do mecânico e as telas leem os dados no navegador. `shared/data` é o único código que sabe onde os dados moram; o back em NestJS substitui essa camada.
 
 ## Design
 
@@ -50,13 +49,19 @@ pnpm e2e
 4. Se o celular não abrir, libere o Node.js no Firewall do Windows para redes privadas.
 5. Abra `http://IP:3000` no celular. Não use `localhost`: o QR code aponta para o endereço que está aberto.
 6. Entre como mecânico com o usuário e a senha do `.env.local`.
-7. Roteiro: Nova ordem com a placa do carro dele, registrar um serviço com foto de antes e depois, lançar o orçamento, finalizar e pedir para ele escanear o QR code.
+7. Roteiro: Nova ordem com a placa do carro dele, registrar um serviço com foto de antes e depois, lançar o orçamento, finalizar e abrir "Ver como o cliente".
 8. Entrada do cliente com dados de exemplo: placa `ABC1D23`, celular `31988887777`.
 
-Para zerar e voltar aos dados de exemplo, pare o servidor e apague a pasta `data/`.
+Para zerar e voltar aos dados de exemplo, use "Restaurar exemplo" no fim do painel.
+
+## Publicar na Vercel
+
+1. Importe o repositório na Vercel (Next.js, sem configuração extra).
+2. Cadastre `MECHANIC_USER`, `MECHANIC_PASSWORD` e `SESSION_SECRET` nas variáveis de ambiente.
 
 ## Limites do protótipo
 
-- Dados em arquivo e fotos em disco, um único processo. Não publicar em hospedagem sem disco persistente.
+- Dados só no navegador: o QR code e a área do cliente funcionam apenas no navegador onde a ordem foi criada.
 - Acesso do cliente por placa e celular é fraco por escolha. Rever antes do sistema real.
+- O custo interno fica no navegador de quem usa a demonstração. Com back-end real, ele não sai do servidor.
 - Quem tem o link do QR code vê aquela ordem, sem custos e sem telefone.

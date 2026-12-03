@@ -3,7 +3,7 @@ import type { OrderRow } from './OrderList'
 
 export function workshopOrderRow({ order, vehicle, owner, totalCents }: OrderSummary): OrderRow {
   return {
-    href: `/ordens/${order.id}`,
+    href: `/orders/${order.id}`,
     number: order.number,
     plate: vehicle.plate,
     title: `${vehicle.brand} ${vehicle.model} ${vehicle.year}`,

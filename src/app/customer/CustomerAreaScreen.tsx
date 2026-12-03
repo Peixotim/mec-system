@@ -22,7 +22,7 @@ export function CustomerAreaScreen() {
   const customerId = useCustomerId();
   if (!database || customerId === undefined) return <NarrowSkeleton />;
   const customer = customerId && getCustomer(database, customerId);
-  if (!customer) redirect("/cliente/entrar");
+  if (!customer) redirect("/customer/login");
   const summaries = listOrderSummaries(database);
   const vehicles = listVehicles(database, customer.id);
 
@@ -37,7 +37,7 @@ export function CustomerAreaScreen() {
               vehicle={vehicle}
               status={vehicleStatus(own.map((summary) => summary.order))}
               rows={own.map(({ order, totalCents }) => ({
-                href: `/cliente/ordens/${order.id}`,
+                href: `/customer/orders/${order.id}`,
                 number: order.number,
                 plate: vehicle.plate,
                 title: order.complaint,

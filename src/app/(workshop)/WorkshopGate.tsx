@@ -10,14 +10,14 @@ export function WorkshopGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const staff = useStaff();
   if (staff === undefined) return <NarrowSkeleton />;
-  if (!staff) redirect("/entrar");
+  if (!staff) redirect("/login");
 
   return (
     <MechanicShell
       staff={staff}
       signOut={() => {
         endStaffSession();
-        router.push("/entrar");
+        router.push("/login");
       }}
     >
       {children}

@@ -1,3 +1,15 @@
+import type { Role } from '@/shared/auth/permissions'
+
+export type Staff = {
+  id: string
+  name: string
+  username: string
+  role: Role
+  salt: string
+  passwordHash: string
+  createdAt: string
+}
+
 export type Customer = { id: string; name: string; phone: string; accessCode: string; createdAt: string }
 
 export type Vehicle = {
@@ -42,6 +54,7 @@ export type ServiceOrder = {
 }
 
 export type Database = {
+  staff: Staff[]
   customers: Customer[]
   vehicles: Vehicle[]
   orders: ServiceOrder[]

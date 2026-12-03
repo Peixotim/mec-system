@@ -36,8 +36,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
         description={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
             OS {formatOrderNumber(order.number)} ·
-            <Link href={`/veiculos/${vehicle.id}`} className="text-link">{vehicle.plate}</Link> ·
-            <Link href={`/clientes/${owner.id}`} className="text-link">{owner.name}</Link>
+            <Link href={`/veiculos/${vehicle.id}`} className="inline-flex min-h-11 items-center text-link">{vehicle.plate}</Link> ·
+            <Link href={`/clientes/${owner.id}`} className="inline-flex min-h-11 items-center text-link">{owner.name}</Link>
             <StatusBadge status={order.status} />
           </span>
         }

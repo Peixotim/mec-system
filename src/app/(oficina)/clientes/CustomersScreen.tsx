@@ -2,6 +2,7 @@
 
 import { Plus, SearchX, UserPlus, Users } from "lucide-react";
 import { CustomerForm, CustomerList } from "@/features/customers";
+import { useCan } from "@/shared/auth/staffSession";
 import { listCustomers } from "@/shared/data/customers";
 import { useDatabase } from "@/shared/data/store";
 import { buttonClasses } from "@/shared/ui/buttonClasses";
@@ -13,6 +14,7 @@ import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
 
 export function CustomersScreen({ search }: { search: string }) {
   const database = useDatabase();
+  const writes = useCan("customers.write");
   if (!database) return <WorkshopSkeleton />;
   const customers = listCustomers(database, search);
   const { vehicles } = database;
@@ -23,20 +25,22 @@ export function CustomersScreen({ search }: { search: string }) {
         kicker={search ? `Busca: ${search}` : `${customers.length} ${customers.length === 1 ? "cadastrado" : "cadastrados"}`}
         title="Clientes"
         action={
-          <Modal
-            title="Novo cliente"
-            description="Nome, celular e o código para ele acompanhar."
-            icon={UserPlus}
-            triggerClassName={buttonClasses()}
-            trigger={
-              <>
-                <Plus size={18} aria-hidden />
-                Novo cliente
-              </>
-            }
-          >
-            <CustomerForm />
-          </Modal>
+          writes && (
+            <Modal
+              title="Novo cliente"
+              description="Nome, celular e o código para ele acompanhar."
+              icon={UserPlus}
+              triggerClassName={buttonClasses()}
+              trigger={
+                <>
+                  <Plus size={18} aria-hidden />
+                  Novo cliente
+                </>
+              }
+            >
+              <CustomerForm />
+            </Modal>
+          )
         }
       />
       <SearchForm action="/clientes" label="Nome, celular ou placa" defaultValue={search} />

@@ -1,32 +1,40 @@
+import { Package, Receipt, Wrench } from 'lucide-react'
 import type { ClientOrder } from '@/shared/data/clientView'
 import { formatMoney } from '@/shared/lib/money'
 import { EmptyState } from '@/shared/ui/EmptyState'
-import { panelClasses } from '@/shared/ui/panelClasses'
 import { itemKinds } from '../itemKinds'
+
+const kindIcons = { part: Package, labor: Wrench }
 
 export function ClientQuote({ order }: { order: ClientOrder }) {
   if (!order.items.length) {
-    return <EmptyState title="Orçamento ainda não preenchido" description="A oficina vai lançar os valores aqui." />
+    return <EmptyState icon={Receipt} title="Orçamento ainda não preenchido" description="A oficina vai lançar os valores aqui." />
   }
 
   return (
-    <div className={`${panelClasses} overflow-hidden tabular-nums`}>
-      <ul className="divide-y divide-line">
-        {order.items.map((item, index) => (
-          <li key={index} className="flex items-center gap-3 px-4 py-3">
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{item.description}</p>
-              <p className="text-sm text-muted">
-                {itemKinds[item.kind]} · {item.quantity} × {formatMoney(item.unitPriceCents)}
-              </p>
-            </div>
-            <p className="font-semibold">{formatMoney(item.totalCents)}</p>
-          </li>
-        ))}
+    <div className="grid gap-4 tabular-nums">
+      <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface shadow-card">
+        {order.items.map((item, index) => {
+          const Icon = kindIcons[item.kind]
+          return (
+            <li key={index} className="flex items-center gap-3 px-5 py-4">
+              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-subtle text-muted">
+                <Icon size={18} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">{item.description}</p>
+                <p className="text-sm text-muted">
+                  {itemKinds[item.kind]} · {item.quantity} × {formatMoney(item.unitPriceCents)}
+                </p>
+              </div>
+              <p className="font-display text-lg font-extrabold tracking-[-0.02em]">{formatMoney(item.totalCents)}</p>
+            </li>
+          )
+        })}
       </ul>
-      <p className="flex items-baseline justify-between border-t border-line bg-subtle p-4">
-        <span className="font-semibold">Total</span>
-        <span className="font-display text-3xl font-bold tracking-tight">{formatMoney(order.totalCents)}</span>
+      <p className="grid gap-1 rounded-xl bg-fg p-5 text-page shadow-card [--kicker-color:color-mix(in_oklab,var(--bg-page)_72%,transparent)]">
+        <span className="kicker">Total</span>
+        <span className="font-display text-[2.75rem] leading-none font-extrabold tracking-[-0.045em]">{formatMoney(order.totalCents)}</span>
       </p>
     </div>
   )

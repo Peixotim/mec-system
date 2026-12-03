@@ -1,4 +1,4 @@
-export const customerSignInPath = '/cliente/entrar'
+export const customerSignInPath = '/customer/login'
 
 export type AccessRole = 'workshop' | 'customer'
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { CarFront, Pencil, Phone, Plus } from "lucide-react";
+import { CarFront, KeyRound, Pencil, Phone, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerForm } from "@/features/customers";
@@ -46,6 +46,16 @@ export function CustomerScreen({ id }: { id: string }) {
           </a>
         }
       />
+      <section aria-labelledby="accessTitle" className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-fg p-5 text-page shadow-card [--kicker-color:color-mix(in_oklab,var(--bg-page)_72%,transparent)]">
+        <div className="grid gap-1">
+          <h2 id="accessTitle" className="kicker inline-flex items-center gap-2">
+            <KeyRound size={13} strokeWidth={2.5} aria-hidden />
+            Acesso do cliente
+          </h2>
+          <p className="text-sm text-page/75">Entra com o celular e este código.</p>
+        </div>
+        <p className="select-all font-display text-4xl leading-none font-extrabold tracking-[0.18em] tabular-nums">{customer.accessCode}</p>
+      </section>
       <Section title="Veículos" count={vehicles.length} action={addVehicle}>
         {vehicles.length ? (
           <VehicleList

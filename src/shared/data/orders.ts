@@ -1,0 +1,139 @@
+import { randomUUID } from 'node:crypto'
+import { insertCustomer } from './customers'
+import { DomainError } from './errors'
+import type { Database, OrderStatus, PhotoKind, QuoteItem, ServiceOrder } from './model'
+import type { CustomerInput, EntryInput, ItemInput, OrderInput, VehicleInput } from './schemas'
+import { matchesSearch } from './search'
+import { readDatabase, updateDatabase } from './store'
+import { insertVehicle } from './vehicles'
+
+export type OrderFilter = { status?: OrderStatus; search?: string; vehicleId?: string }
+
+export async function listOrders({ status, search = '', vehicleId }: OrderFilter = {}): Promise<ServiceOrder[]> {
+  const { orders, vehicles, customers } = await readDatabase()
+  return orders
+    .filter((order) => {
+      const vehicle = vehicles.find((candidate) => candidate.id === order.vehicleId)
+      const owner = customers.find((candidate) => candidate.id === vehicle?.customerId)
+      return (
+        (!status || order.status === status) &&
+        (!vehicleId || order.vehicleId === vehicleId) &&
+        matchesSearch(search, [vehicle?.plate ?? '', vehicle?.model ?? '', owner?.name ?? '', String(order.number)])
+      )
+    })
+    .sort((a, b) => b.number - a.number)
+}
+
+export async function getOrder(id: string): Promise<ServiceOrder | null> {
+  return (await readDatabase()).orders.find((order) => order.id === id) ?? null
+}
+
+export async function getOrderByToken(token: string): Promise<ServiceOrder | null> {
+  return (await readDatabase()).orders.find((order) => order.token === token) ?? null
+}
+
+function insertOrder(database: Database, input: OrderInput & { vehicleId: string }): ServiceOrder {
+  if (!database.vehicles.some((vehicle) => vehicle.id === input.vehicleId)) {
+    throw new DomainError('Veículo não encontrado.')
+  }
+  const order: ServiceOrder = {
+    ...input,
+    id: randomUUID(),
+    token: randomUUID(),
+    number: database.nextOrderNumber++,
+    status: 'open',
+    entries: [],
+    items: [],
+    createdAt: new Date().toISOString(),
+    finishedAt: null,
+  }
+  database.orders.push(order)
+  return order
+}
+
+export function createOrder(input: OrderInput & { vehicleId: string }): Promise<ServiceOrder> {
+  return updateDatabase((database) => insertOrder(database, input))
+}
+
+export function createIntake(input: { customer: CustomerInput; vehicle: VehicleInput; order: OrderInput }) {
+  return updateDatabase((database) => {
+    const owner =
+      database.customers.find((customer) => customer.phone === input.customer.phone) ??
+      insertCustomer(database, input.customer)
+    const vehicle = insertVehicle(database, { ...input.vehicle, customerId: owner.id })
+    return insertOrder(database, { ...input.order, vehicleId: vehicle.id })
+  })
+}
+
+function findOrder(database: Database, orderId: string) {
+  const order = database.orders.find((candidate) => candidate.id === orderId)
+  if (!order) throw new DomainError('Ordem de serviço não encontrada.')
+  return order
+}
+
+function editOrder(orderId: string, edit: (order: ServiceOrder) => void): Promise<void> {
+  return updateDatabase((database) => {
+    const order = findOrder(database, orderId)
+    if (order.status === 'finished') throw new DomainError('Ordem concluída. Reabra para alterar.')
+    edit(order)
+  })
+}
+
+function findEntry(order: ServiceOrder, entryId: string) {
+  const entry = order.entries.find((candidate) => candidate.id === entryId)
+  if (!entry) throw new DomainError('Serviço não encontrado.')
+  return entry
+}
+
+export function setStatus(orderId: string, status: OrderStatus): Promise<void> {
+  return updateDatabase((database) => {
+    const order = findOrder(database, orderId)
+    if (order.status === status) return
+    order.status = status
+    order.finishedAt = status === 'finished' ? new Date().toISOString() : null
+  })
+}
+
+export function addEntry(orderId: string, input: EntryInput) {
+  return editOrder(orderId, (order) => {
+    order.entries.push({ ...input, id: randomUUID(), photos: [], createdAt: new Date().toISOString() })
+  })
+}
+
+export function removeEntry(orderId: string, entryId: string) {
+  return editOrder(orderId, (order) => {
+    order.entries = order.entries.filter((entry) => entry.id !== entryId)
+  })
+}
+
+export function addPhoto(orderId: string, entryId: string, kind: PhotoKind, fileName: string) {
+  return editOrder(orderId, (order) => {
+    findEntry(order, entryId).photos.push({ id: randomUUID(), kind, fileName })
+  })
+}
+
+export function removePhoto(orderId: string, entryId: string, photoId: string) {
+  return editOrder(orderId, (order) => {
+    const entry = findEntry(order, entryId)
+    entry.photos = entry.photos.filter((photo) => photo.id !== photoId)
+  })
+}
+
+export function addItem(orderId: string, input: ItemInput) {
+  return editOrder(orderId, (order) => {
+    order.items.push({ ...input, id: randomUUID() })
+  })
+}
+
+export function removeItem(orderId: string, itemId: string) {
+  return editOrder(orderId, (order) => {
+    order.items = order.items.filter((item) => item.id !== itemId)
+  })
+}
+
+export function orderTotals(items: QuoteItem[]) {
+  const sum = (unit: (item: QuoteItem) => number) => items.reduce((total, item) => total + item.quantity * unit(item), 0)
+  const priceCents = sum((item) => item.unitPriceCents)
+  const costCents = sum((item) => item.unitCostCents)
+  return { priceCents, costCents, marginCents: priceCents - costCents }
+}

@@ -94,9 +94,9 @@ export function ClientOrderView({ order, quoteHref }: { order: ClientOrder; quot
                     {[...entry.photos]
                       .sort((a, b) => b.kind.localeCompare(a.kind))
                       .map((photo) => (
-                        <li key={photo.url + photo.kind} className="grid content-start gap-2">
+                        <li key={photo.fileName + photo.kind} className="grid content-start gap-2">
                           <span className="kicker">{photoLabels[photo.kind]}</span>
-                          <PhotoFrame url={photo.url} alt={`${photoLabels[photo.kind]}: ${entry.title}`} />
+                          <PhotoFrame fileName={photo.fileName} alt={`${photoLabels[photo.kind]}: ${entry.title}`} />
                         </li>
                       ))}
                   </ul>

@@ -36,11 +36,11 @@ function NewOrder({ typed }: { typed: string }) {
         kicker={!plate ? "Passo 1 de 2" : "Passo 2 de 2"}
         title="Nova ordem"
         description={!plate ? "Comece pela placa do carro." : vehicle ? "Veículo já cadastrado. Falta o atendimento." : `Placa ${plate} nova. Cadastre cliente e veículo.`}
-        back={plate ? { href: "/ordens/nova", label: "Trocar placa" } : undefined}
+        back={plate ? { href: "/orders/new", label: "Trocar placa" } : undefined}
       />
       {!plate && <PlateLookup defaultValue={typed} error={typed ? "Placa inválida. Use ABC1234 ou ABC1D23." : undefined} />}
       {vehicle && (
-        <Link href={`/veiculos/${vehicle.id}`} className="press lift flex items-center gap-4 rounded-xl bg-surface p-4 shadow-card">
+        <Link href={`/vehicles/${vehicle.id}`} className="press lift flex items-center gap-4 rounded-xl bg-surface p-4 shadow-card">
           <PlateTag plate={vehicle.plate} size="lg" />
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className="truncate font-display text-lg font-extrabold tracking-[-0.02em]">

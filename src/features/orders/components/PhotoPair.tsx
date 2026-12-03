@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { ImageOff, X } from 'lucide-react'
 import type { PhotoKind, ServiceEntry } from '@/shared/data/model'
 import { photoUrl } from '@/shared/data/photos'
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog'
@@ -18,7 +18,7 @@ export function PhotoPair({ orderId, entry, editable }: { orderId: string; entry
         const photos = entry.photos.filter((photo) => photo.kind === kind)
         return (
           <div key={kind} className="grid content-start gap-2">
-            <p className="text-sm font-medium text-muted">{title}</p>
+            <p className="kicker">{title}</p>
             {photos.map((photo) => (
               <div key={photo.id} className="relative">
                 <PhotoFrame url={photoUrl(photo.fileName)} alt={`${title}: ${entry.title}`} />
@@ -26,7 +26,7 @@ export function PhotoPair({ orderId, entry, editable }: { orderId: string; entry
                   <ConfirmDialog
                     trigger={<X size={18} aria-hidden />}
                     triggerLabel="Remover foto"
-                    triggerClassName="absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-black/60 text-white"
+                    triggerClassName="press absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full bg-fg/75 text-page backdrop-blur-sm hover:bg-fg"
                     title="Remover foto?"
                     message="Ela deixa de aparecer na ordem."
                     confirmLabel="Remover"
@@ -35,8 +35,13 @@ export function PhotoPair({ orderId, entry, editable }: { orderId: string; entry
                 )}
               </div>
             ))}
-            {editable && <PhotoUpload orderId={orderId} entryId={entry.id} kind={kind} label={`Foto ${title.toLowerCase()}`} />}
-            {!editable && photos.length === 0 && <p className="text-sm text-muted">Sem foto</p>}
+            {editable && <PhotoUpload orderId={orderId} entryId={entry.id} kind={kind} label={`Foto ${title.toLowerCase()}`} tall={!photos.length} />}
+            {!editable && !photos.length && (
+              <p className="grid aspect-4/3 place-items-center content-center gap-1 rounded-lg bg-subtle text-sm text-muted">
+                <ImageOff size={20} aria-hidden />
+                Sem foto
+              </p>
+            )}
           </div>
         )
       })}

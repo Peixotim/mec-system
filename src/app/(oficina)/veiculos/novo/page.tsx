@@ -14,9 +14,11 @@ export default async function NewVehiclePage({ searchParams }: PageProps<"/veicu
   if (!customer) redirect("/clientes");
 
   return (
-    <div className="grid max-w-xl gap-6">
-      <PageHeader title="Novo veículo" description={customer.name} back={{ href: `/clientes/${customer.id}`, label: customer.name }} />
-      <VehicleForm customerId={customer.id} />
+    <div className="grid w-full max-w-xl gap-6">
+      <PageHeader kicker={customer.name} title="Novo veículo" back={{ href: `/clientes/${customer.id}`, label: customer.name }} />
+      <div className="rounded-xl bg-surface p-5 shadow-card">
+        <VehicleForm customerId={customer.id} />
+      </div>
     </div>
   );
 }

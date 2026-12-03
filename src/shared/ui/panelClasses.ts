@@ -1,1 +1,1 @@
-export const panelClasses = 'rounded-md border border-line bg-surface'
+export const panelClasses = 'rounded-lg bg-surface shadow-card'

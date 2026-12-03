@@ -1,1 +1,1 @@
-export const shopName = 'Oficina'
+export const shopName = 'Nippon Drive'

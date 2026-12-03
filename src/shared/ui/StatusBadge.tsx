@@ -3,5 +3,6 @@ import { Badge } from './Badge'
 import { orderStatuses } from './orderStatus'
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
-  return <Badge {...orderStatuses[status]} />
+  const { label, tone, icon } = orderStatuses[status]
+  return <Badge label={label} tone={tone} icon={icon} />
 }

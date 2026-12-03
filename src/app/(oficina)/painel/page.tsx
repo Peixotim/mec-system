@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { ArrowRight, CarFront } from "lucide-react";
 import Link from "next/link";
-import { DashboardStats, dashboardStats } from "@/features/orders";
+import { dashboardStats, RevenueCard, YardCard } from "@/features/orders";
 import { requireMechanic } from "@/shared/auth/guards";
 import { listOrderSummaries } from "@/shared/data/summaries";
 import { shopTimeZone } from "@/shared/lib/date";
 import { buttonClasses } from "@/shared/ui/buttonClasses";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { Hello } from "@/shared/ui/Hello";
 import { OrderList } from "@/shared/ui/OrderList";
 import { workshopOrderRow } from "@/shared/ui/orderRow";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -18,23 +20,35 @@ const today = new Intl.DateTimeFormat("pt-BR", { timeZone: shopTimeZone, weekday
 
 export default async function DashboardPage() {
   await requireMechanic();
+  const now = new Date();
   const summaries = await listOrderSummaries();
   const active = summaries.filter((summary) => summary.order.status !== "finished");
+  const stats = dashboardStats(summaries.map((summary) => summary.order), now);
 
   return (
     <>
-      <PageHeader
-        title="Painel"
-        description={<span className="inline-block first-letter:uppercase">{today.format(new Date())}</span>}
-        action={<Link href="/ordens/nova" className={buttonClasses()}>Nova ordem</Link>}
-      />
-      <SearchForm action="/ordens" label="Placa, cliente ou número da OS" />
-      <DashboardStats stats={dashboardStats(summaries.map((summary) => summary.order), new Date())} />
-      <Section title="Na oficina agora" action={<Link href="/ordens" className={buttonClasses("ghost")}>Ver todas</Link>}>
+      <div className="grid animate-rise gap-5 lg:grid-cols-[1fr_minmax(0,24rem)] lg:items-end">
+        <PageHeader kicker={today.format(now)} title={<><Hello />, oficina</>} />
+        <SearchForm action="/ordens" label="Placa, cliente ou OS" />
+      </div>
+      <div style={{ animationDelay: "80ms" }} className="grid animate-rise gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <RevenueCard stats={stats} />
+        <YardCard stats={stats} now={now} />
+      </div>
+      <Section
+        title="Na oficina agora"
+        count={active.length}
+        action={
+          <Link href="/ordens" className={buttonClasses("ghost")}>
+            Ver todas
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        }
+      >
         {active.length ? (
-          <OrderList rows={active.map(workshopOrderRow)} />
+          <OrderList view="cards" rows={active.map(workshopOrderRow)} />
         ) : (
-          <EmptyState title="Nenhum carro na oficina" description="Toque em Nova ordem quando o próximo chegar." />
+          <EmptyState icon={CarFront} title="Pátio vazio" description="Quando o próximo carro chegar, abra a ordem pelo botão Nova ordem." />
         )}
       </Section>
     </>

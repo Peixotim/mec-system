@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { parseMoney } from '@/shared/lib/money'
 import { normalizePhone } from '@/shared/lib/phone'
 import { normalizePlate } from '@/shared/lib/plate'
+import { parseWhole } from '@/shared/lib/wholeNumber'
 
 function parsed<T>(parse: (input: string) => T | null, message: string) {
   return z.string().transform((input, context) => {
@@ -18,9 +19,8 @@ function text(min: number, max: number, message: string) {
 
 function integer(min: number, max: number, message: string) {
   return parsed((input) => {
-    const digits = input.replace(/[.\s]/g, '')
-    const value = Number(digits)
-    return /^\d+$/.test(digits) && value >= min && value <= max ? value : null
+    const value = parseWhole(input.replace(/\s/g, ''))
+    return value !== null && value >= min && value <= max ? value : null
   }, message)
 }
 

@@ -1,29 +1,28 @@
-import { randomUUID } from 'node:crypto'
 import type { Customer, Database, QuoteItem, ServiceEntry, ServiceOrder, Vehicle } from './model'
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
 
 function customer(name: string, phone: string): Customer {
-  return { id: randomUUID(), name, phone, createdAt: daysAgo(90) }
+  return { id: crypto.randomUUID(), name, phone, createdAt: daysAgo(90) }
 }
 
 function vehicle(owner: Customer, plate: string, brand: string, model: string, year: number): Vehicle {
-  return { id: randomUUID(), customerId: owner.id, plate, brand, model, year, createdAt: daysAgo(90) }
+  return { id: crypto.randomUUID(), customerId: owner.id, plate, brand, model, year, createdAt: daysAgo(90) }
 }
 
 function item(description: string, kind: QuoteItem['kind'], quantity: number, price: number, cost: number): QuoteItem {
-  return { id: randomUUID(), description, kind, quantity, unitPriceCents: price, unitCostCents: cost }
+  return { id: crypto.randomUUID(), description, kind, quantity, unitPriceCents: price, unitCostCents: cost }
 }
 
 function entry(title: string, description: string): ServiceEntry {
   return {
-    id: randomUUID(),
+    id: crypto.randomUUID(),
     title,
     description,
     createdAt: daysAgo(1),
     photos: [
-      { id: randomUUID(), kind: 'before', fileName: 'sample' },
-      { id: randomUUID(), kind: 'after', fileName: 'sample' },
+      { id: crypto.randomUUID(), kind: 'before', fileName: 'sample' },
+      { id: crypto.randomUUID(), kind: 'after', fileName: 'sample' },
     ],
   }
 }
@@ -33,8 +32,8 @@ type OrderSeed = Pick<ServiceOrder, 'vehicleId' | 'complaint' | 'mileageKm' | 's
 function order(number: number, age: number, seed: OrderSeed): ServiceOrder {
   return {
     ...seed,
-    id: randomUUID(),
-    token: randomUUID(),
+    id: crypto.randomUUID(),
+    token: crypto.randomUUID(),
     number,
     createdAt: daysAgo(age),
     finishedAt: seed.status === 'finished' ? daysAgo(0) : null,

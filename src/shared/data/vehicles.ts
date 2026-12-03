@@ -1,23 +1,21 @@
-import { randomUUID } from 'node:crypto'
 import { DomainError } from './errors'
 import type { Database, ServiceOrder, Vehicle } from './model'
 import type { VehicleInput } from './schemas'
-import { readDatabase, updateDatabase } from './store'
+import { updateDatabase } from './store'
 
 type OwnedVehicleInput = VehicleInput & { customerId: string }
 
 export type VehicleStatus = 'inService' | 'ready' | 'noOrders'
 
-export async function getVehicle(id: string): Promise<Vehicle | null> {
-  return (await readDatabase()).vehicles.find((vehicle) => vehicle.id === id) ?? null
+export function getVehicle(database: Database, id: string): Vehicle | null {
+  return database.vehicles.find((vehicle) => vehicle.id === id) ?? null
 }
 
-export async function findVehicleByPlate(plate: string): Promise<Vehicle | null> {
-  return (await readDatabase()).vehicles.find((vehicle) => vehicle.plate === plate) ?? null
+export function findVehicleByPlate(database: Database, plate: string): Vehicle | null {
+  return database.vehicles.find((vehicle) => vehicle.plate === plate) ?? null
 }
 
-export async function listVehicles(customerId?: string): Promise<Vehicle[]> {
-  const { vehicles } = await readDatabase()
+export function listVehicles({ vehicles }: Database, customerId?: string): Vehicle[] {
   return customerId ? vehicles.filter((vehicle) => vehicle.customerId === customerId) : vehicles
 }
 
@@ -32,7 +30,7 @@ export function insertVehicle(database: Database, input: OwnedVehicleInput): Veh
   if (!database.customers.some((customer) => customer.id === input.customerId)) {
     throw new DomainError('Cliente não encontrado.')
   }
-  const vehicle = { ...input, id: randomUUID(), createdAt: new Date().toISOString() }
+  const vehicle = { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() }
   database.vehicles.push(vehicle)
   return vehicle
 }

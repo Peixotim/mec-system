@@ -1,6 +1,5 @@
 import { ImageOff, X } from 'lucide-react'
 import type { PhotoKind, ServiceEntry } from '@/shared/data/model'
-import { photoUrl } from '@/shared/data/photos'
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog'
 import { PhotoFrame } from '@/shared/ui/PhotoFrame'
 import { removePhotoAction } from '../photoActions'
@@ -21,7 +20,7 @@ export function PhotoPair({ orderId, entry, editable }: { orderId: string; entry
             <p className="kicker">{title}</p>
             {photos.map((photo) => (
               <div key={photo.id} className="relative">
-                <PhotoFrame url={photoUrl(photo.fileName)} alt={`${title}: ${entry.title}`} />
+                <PhotoFrame fileName={photo.fileName} alt={`${title}: ${entry.title}`} />
                 {editable && (
                   <ConfirmDialog
                     trigger={<X size={18} aria-hidden />}

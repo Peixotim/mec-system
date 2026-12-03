@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EntryForm, EntryList, StatusControl } from "@/features/orders";
+import { ItemForm, MechanicQuote } from "@/features/quotes";
 import { requireMechanic } from "@/shared/auth/guards";
 import { getCustomer } from "@/shared/data/customers";
 import { getOrder } from "@/shared/data/orders";
@@ -59,6 +60,16 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
           {editable && (
             <Disclosure title="Registrar serviço">
               <EntryForm orderId={order.id} />
+            </Disclosure>
+          )}
+        </div>
+      )}
+      {tab === "orcamento" && (
+        <div className="grid gap-4">
+          <MechanicQuote order={order} />
+          {editable && (
+            <Disclosure title="Adicionar item">
+              <ItemForm orderId={order.id} />
             </Disclosure>
           )}
         </div>

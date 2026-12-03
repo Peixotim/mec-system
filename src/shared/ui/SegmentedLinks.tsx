@@ -19,9 +19,9 @@ export function SegmentedLinks({ label, options }: SegmentedLinksProps) {
           replace
           scroll={false}
           aria-current={current ? 'page' : undefined}
-          className="relative flex min-h-12 items-center justify-center gap-2 rounded-md px-3 text-sm font-semibold whitespace-nowrap text-muted transition-colors hover:text-fg aria-[current=page]:font-bold aria-[current=page]:text-fg"
+          className="relative flex min-h-12 items-center justify-center gap-2 rounded-md px-2 text-sm font-semibold whitespace-nowrap text-muted transition-colors hover:text-fg aria-[current=page]:font-bold aria-[current=page]:text-fg"
         >
-          {Icon && <Icon size={17} aria-hidden />}
+          {Icon && <Icon size={17} aria-hidden className="shrink-0 max-[22rem]:hidden" />}
           {text}
         </Link>
       ))}

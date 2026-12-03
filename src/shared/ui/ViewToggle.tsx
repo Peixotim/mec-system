@@ -4,7 +4,7 @@ import Link from 'next/link'
 export type ViewMode = 'cards' | 'list'
 
 export function viewMode(value: unknown): ViewMode {
-  return value === 'lista' ? 'list' : 'cards'
+  return value === 'list' ? 'list' : 'cards'
 }
 
 export function ViewToggle({ mode, hrefFor }: { mode: ViewMode; hrefFor: (mode: ViewMode) => string }) {

@@ -3,21 +3,13 @@
 import { CarFront, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useSyncExternalStore } from 'react'
-import { greeting } from '@/shared/lib/greeting'
+import { useGreeting } from '@/shared/lib/greeting'
 import { accessRole, customerSignInPath } from './accessRole'
 
 const tabs = [
   { role: 'workshop', href: '/entrar', label: 'Oficina', icon: Wrench },
   { role: 'customer', href: customerSignInPath, label: 'Sou cliente', icon: CarFront },
 ] as const
-
-const noUpdates = () => () => {}
-
-// The hour only exists in the browser; the server sends a neutral greeting.
-function useGreeting() {
-  return useSyncExternalStore(noUpdates, () => greeting(new Date().getHours()), () => 'Olá')
-}
 
 export function AuthIntro() {
   const role = accessRole(usePathname())

@@ -2,14 +2,13 @@
 
 import { Camera } from 'lucide-react'
 import { useState, useTransition } from 'react'
-import { buttonClasses } from '@/shared/ui/buttonClasses'
 import type { PhotoKind } from '@/shared/data/model'
 import { addPhotoAction } from '../photoActions'
 import { resizeImage } from '../resizeImage'
 
-type PhotoUploadProps = { orderId: string; entryId: string; kind: PhotoKind; label: string }
+type PhotoUploadProps = { orderId: string; entryId: string; kind: PhotoKind; label: string; tall: boolean }
 
-export function PhotoUpload({ label, ...target }: PhotoUploadProps) {
+export function PhotoUpload({ label, tall, ...target }: PhotoUploadProps) {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -30,8 +29,10 @@ export function PhotoUpload({ label, ...target }: PhotoUploadProps) {
 
   return (
     <div className="grid gap-1">
-      <label className={`${buttonClasses('secondary')} relative cursor-pointer text-sm has-focus-visible:outline-2 has-focus-visible:outline-action has-disabled:opacity-60`}>
-        <Camera size={18} aria-hidden />
+      <label
+        className={`press relative flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-control px-3 text-center text-sm font-semibold text-muted transition-colors hover:border-fg hover:text-fg has-focus-visible:outline-2 has-focus-visible:outline-link has-disabled:cursor-wait has-disabled:opacity-60 ${tall ? 'aspect-4/3 flex-col' : 'min-h-12'}`}
+      >
+        {pending ? <span aria-hidden className="size-5 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : <Camera size={tall ? 22 : 18} aria-hidden />}
         {pending ? 'Enviando…' : label}
         <input type="file" accept="image/*" disabled={pending} onChange={(event) => upload(event.currentTarget)} className="sr-only" />
       </label>

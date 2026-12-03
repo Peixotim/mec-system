@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Gauge, Receipt, UserRound, Wrench } from "lucide-react";
+import { CalendarDays, Gauge, PackagePlus, Receipt, UserRound, Wrench } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EntryForm, EntryList, QrPanel, StatusControl } from "@/features/orders";
@@ -11,7 +11,7 @@ import { useDatabase } from "@/shared/data/store";
 import { getVehicle } from "@/shared/data/vehicles";
 import { formatDate, relativeDay } from "@/shared/lib/date";
 import { formatOrderNumber } from "@/shared/lib/orderNumber";
-import { Disclosure } from "@/shared/ui/Disclosure";
+import { Modal } from "@/shared/ui/Modal";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PlateTag } from "@/shared/ui/PlateTag";
 import { SegmentedLinks } from "@/shared/ui/SegmentedLinks";
@@ -83,9 +83,9 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
             <div key="servicos" className="grid animate-rise gap-4">
               <EntryList order={order} />
               {editable && (
-                <Disclosure title="Registrar serviço">
+                <Modal title="Registrar serviço" description="O cliente lê o título e os detalhes." icon={Wrench}>
                   <EntryForm orderId={order.id} />
-                </Disclosure>
+                </Modal>
               )}
             </div>
           )}
@@ -93,9 +93,9 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
             <div key="orcamento" className="grid animate-rise gap-4">
               <MechanicQuote order={order} />
               {editable && (
-                <Disclosure title="Adicionar item">
+                <Modal title="Adicionar item" description="Peça ou mão de obra do orçamento." icon={PackagePlus}>
                   <ItemForm orderId={order.id} />
-                </Disclosure>
+                </Modal>
               )}
             </div>
           )}

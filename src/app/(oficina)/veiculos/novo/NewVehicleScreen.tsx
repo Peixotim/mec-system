@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { VehicleForm } from "@/features/vehicles";
 import { getCustomer } from "@/shared/data/customers";
 import { useDatabase } from "@/shared/data/store";
+import { FormColumn } from "@/shared/ui/FormColumn";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
 
@@ -14,11 +15,11 @@ export function NewVehicleScreen({ customerId }: { customerId: string }) {
   if (!customer) redirect("/clientes");
 
   return (
-    <div className="grid w-full max-w-xl gap-6">
+    <FormColumn>
       <PageHeader kicker={customer.name} title="Novo veículo" back={{ href: `/clientes/${customer.id}`, label: customer.name }} />
-      <div className="rounded-xl bg-surface p-5 shadow-card">
+      <div className="rounded-xl bg-surface p-5 shadow-card sm:p-8">
         <VehicleForm customerId={customer.id} />
       </div>
-    </div>
+    </FormColumn>
   );
 }

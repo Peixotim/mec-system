@@ -162,10 +162,6 @@
     }
   }
 
-  :root {
-    interpolate-size: allow-keywords;
-  }
-
   h1,
   h2,
   h3 {
@@ -191,16 +187,75 @@
 }
 
 @layer components {
-  .disclosure::details-content {
-    block-size: 0;
-    overflow: clip;
+  /* A sheet from the bottom on phones, a centred window from 40rem up. */
+  .sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    translate: 0 100%;
+    opacity: 0;
     transition:
-      block-size 360ms var(--ease-out),
-      content-visibility 360ms allow-discrete;
+      translate 460ms var(--spring-soft),
+      scale 460ms var(--spring-soft),
+      opacity 220ms,
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
   }
 
-  .disclosure[open]::details-content {
-    block-size: auto;
+  .sheet[open] {
+    display: flex;
+    flex-direction: column;
+    translate: 0 0;
+    opacity: 1;
+
+    @starting-style {
+      translate: 0 100%;
+      opacity: 0;
+    }
+  }
+
+  .sheet::backdrop {
+    background: rgb(8 8 10 / 0.55);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transition:
+      opacity 300ms,
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+
+  .sheet[open]::backdrop {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .sheet {
+      inset: 0;
+      margin: auto;
+      width: min(34rem, calc(100% - 2rem));
+      height: fit-content;
+      max-height: calc(100dvh - 3rem);
+      border-radius: var(--radius-2xl);
+      translate: 0 24px;
+      scale: 0.96;
+    }
+
+    .sheet[open] {
+      scale: 1;
+
+      @starting-style {
+        translate: 0 24px;
+        scale: 0.96;
+      }
+    }
   }
 
   .sparkline {
@@ -240,7 +295,7 @@
   }
 
   @media (width >= 64rem) {
-    .signInFields input:focus:not([inputmode="numeric"]) {
+    .signInFields .fieldBox:focus-within {
       translate: 0 -2px;
       scale: 1.01;
     }

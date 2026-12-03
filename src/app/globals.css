@@ -49,8 +49,13 @@
     text-wrap: balance;
   }
 
-  html:has(dialog:modal) {
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
     overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   :where(button, a[href], summary, select) {

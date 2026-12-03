@@ -3,7 +3,7 @@ import { getCustomer } from '@/shared/data/customers'
 import { findVehicleByPlate } from '@/shared/data/vehicles'
 import { normalizePhone } from '@/shared/lib/phone'
 import { normalizePlate } from '@/shared/lib/plate'
-import { requiredEnv } from './env'
+import { requiredEnv } from '@/shared/auth/env'
 
 const digest = (value: string) => createHash('sha256').update(value).digest()
 const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))

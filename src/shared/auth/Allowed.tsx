@@ -9,6 +9,6 @@ export function Allowed({ permission, children }: { permission: Permission; chil
   const staff = useStaff()
   const allowed = useCan(permission)
   if (!staff) return null
-  if (!allowed) redirect('/painel')
+  if (!allowed) redirect('/dashboard')
   return children
 }

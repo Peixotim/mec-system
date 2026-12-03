@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { accessCodeLength, generateAccessCode } from '@/shared/lib/accessCode'
 import { parseMoney } from '@/shared/lib/money'
 import { normalizePhone } from '@/shared/lib/phone'
 import { normalizePlate } from '@/shared/lib/plate'
@@ -26,7 +27,15 @@ function integer(min: number, max: number, message: string) {
 
 const money = parsed(parseMoney, 'Informe um valor como 120,50.')
 
+const accessCode = z
+  .string()
+  .trim()
+  .default('')
+  .transform((input) => input || generateAccessCode())
+  .pipe(z.string().regex(new RegExp(`^\\d{${accessCodeLength}}$`), `O código de acesso tem ${accessCodeLength} números.`))
+
 export const customerSchema = z.object({
+  accessCode,
   name: text(2, 80, 'Informe o nome.'),
   phone: parsed(normalizePhone, 'Informe o celular com DDD.'),
 })

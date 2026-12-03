@@ -11,8 +11,7 @@ import { itemKinds } from '../itemKinds'
 const kindIcons = { part: Package, labor: Wrench }
 const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 })
 
-export function MechanicQuote({ order }: { order: ServiceOrder }) {
-  const editable = order.status !== 'finished'
+export function MechanicQuote({ order, editable, showCost }: { order: ServiceOrder; editable: boolean; showCost: boolean }) {
   const totals = orderTotals(order.items)
   if (!order.items.length) {
     return <EmptyState icon={Receipt} title="Orçamento vazio" description="Adicione peças e mão de obra. O cliente vê só os preços." />
@@ -34,7 +33,7 @@ export function MechanicQuote({ order }: { order: ServiceOrder }) {
                 <p className="text-sm text-muted">
                   {itemKinds[item.kind]} · {item.quantity} × {formatMoney(item.unitPriceCents)}
                 </p>
-                <p className="text-sm text-muted">Custo {formatMoney(item.quantity * item.unitCostCents)}</p>
+                {showCost && <p className="text-sm text-muted">Custo {formatMoney(item.quantity * item.unitCostCents)}</p>}
               </div>
               <p className="font-display text-lg font-extrabold tracking-[-0.02em]">{formatMoney(item.quantity * item.unitPriceCents)}</p>
               {editable && (
@@ -57,21 +56,23 @@ export function MechanicQuote({ order }: { order: ServiceOrder }) {
           <dt className="kicker">Total do cliente</dt>
           <dd className="font-display text-[2.5rem] leading-none font-extrabold tracking-[-0.045em]">{formatMoney(totals.priceCents)}</dd>
         </div>
-        <div className="grid gap-2">
-          <Meter value={marginShare} tone="bg-ok" />
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-1">
-              <dt className="kicker">Seu custo</dt>
-              <dd className="font-display text-lg font-extrabold">{formatMoney(totals.costCents)}</dd>
-            </div>
-            <div className="grid gap-1">
-              <dt className="kicker">Sua margem</dt>
-              <dd className="font-display text-lg font-extrabold">
-                {formatMoney(totals.marginCents)} <span className="text-sm font-bold text-page/75">{percent.format(marginShare)}</span>
-              </dd>
+        {showCost && (
+          <div className="grid gap-2">
+            <Meter value={marginShare} tone="bg-ok" />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-1">
+                <dt className="kicker">Seu custo</dt>
+                <dd className="font-display text-lg font-extrabold">{formatMoney(totals.costCents)}</dd>
+              </div>
+              <div className="grid gap-1">
+                <dt className="kicker">Sua margem</dt>
+                <dd className="font-display text-lg font-extrabold">
+                  {formatMoney(totals.marginCents)} <span className="text-sm font-bold text-page/75">{percent.format(marginShare)}</span>
+                </dd>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </dl>
     </div>
   )

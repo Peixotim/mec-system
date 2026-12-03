@@ -1,31 +1,30 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { startTransition, useActionState, useRef, type ReactNode } from 'react'
+import { startTransition, useActionState, useContext, type ReactNode } from 'react'
 import { initialActionState, type ActionState } from '@/shared/lib/actionState'
+import { ModalClose } from './Modal'
 import { SubmitButton } from './SubmitButton'
 
 type ActionFormProps = {
   action: (state: ActionState, form: FormData) => Promise<ActionState>
   submitLabel: string
   pendingLabel?: string
-  resetOnSuccess?: boolean
   children: ReactNode
 }
 
-export function ActionForm({ action, submitLabel, pendingLabel = 'Salvando…', resetOnSuccess, children }: ActionFormProps) {
-  const formRef = useRef<HTMLFormElement>(null)
+export function ActionForm({ action, submitLabel, pendingLabel = 'Salvando…', children }: ActionFormProps) {
+  const closeModal = useContext(ModalClose)
   const router = useRouter()
   const [state, dispatch, pending] = useActionState(async (previous: ActionState, form: FormData) => {
     const next = await action(previous, form)
     if (next.redirectTo) router.push(next.redirectTo)
-    if (resetOnSuccess && !next.error) formRef.current?.reset()
+    if (!next.error) closeModal?.()
     return next
   }, initialActionState)
 
   return (
     <form
-      ref={formRef}
       action={dispatch}
       onSubmit={(event) => {
         // Submitting through the action prop would reset the fields even when the change is refused.

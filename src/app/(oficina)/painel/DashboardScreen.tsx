@@ -3,6 +3,7 @@
 import { ArrowRight, CarFront } from "lucide-react";
 import Link from "next/link";
 import { dashboardStats, RevenueCard, YardCard } from "@/features/orders";
+import { useCan } from "@/shared/auth/staffSession";
 import { useDatabase } from "@/shared/data/store";
 import { listOrderSummaries } from "@/shared/data/summaries";
 import { shopTimeZone } from "@/shared/lib/date";
@@ -21,6 +22,8 @@ const today = new Intl.DateTimeFormat("pt-BR", { timeZone: shopTimeZone, weekday
 
 export function DashboardScreen() {
   const database = useDatabase();
+  const seesRevenue = useCan("revenue.view");
+  const resetsData = useCan("team.manage");
   if (!database) return <WorkshopSkeleton />;
   const now = new Date();
   const summaries = listOrderSummaries(database);
@@ -33,8 +36,8 @@ export function DashboardScreen() {
         <PageHeader kicker={today.format(now)} title={<><Hello />, oficina</>} />
         <SearchForm action="/ordens" label="Placa, cliente ou OS" />
       </div>
-      <div style={{ animationDelay: "80ms" }} className="grid animate-rise gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <RevenueCard stats={stats} />
+      <div style={{ animationDelay: "80ms" }} className={`grid animate-rise gap-4 ${seesRevenue ? "lg:grid-cols-[1.35fr_1fr]" : ""}`}>
+        {seesRevenue && <RevenueCard stats={stats} />}
         <YardCard stats={stats} now={now} />
       </div>
       <Section
@@ -53,7 +56,7 @@ export function DashboardScreen() {
           <EmptyState icon={CarFront} title="Pátio vazio" description="Quando o próximo carro chegar, abra a ordem pelo botão Nova ordem." />
         )}
       </Section>
-      <DemoDataNotice />
+      {resetsData && <DemoDataNotice />}
     </>
   );
 }

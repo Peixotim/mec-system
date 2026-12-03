@@ -15,7 +15,7 @@ export function TextField({ label, hint, icon: Icon, trailing, className = '', .
   return (
     <Field label={label} hint={hint}>
       {(field) => (
-        <div className="relative">
+        <div className="fieldBox relative">
           {Icon && (
             <Icon
               size={18}

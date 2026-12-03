@@ -1,42 +1,49 @@
 'use client'
 
-import { ClipboardList, LayoutDashboard, LogOut, Plus, Users } from 'lucide-react'
+import { ClipboardList, LayoutDashboard, LogOut, Plus, ShieldCheck, Users } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { CSSProperties, ReactNode } from 'react'
+import { can, roleInfo, type Role } from '@/shared/auth/permissions'
 import { shopName } from '@/shared/config'
 import { useHideOnScroll } from '@/shared/lib/useHideOnScroll'
 import { ThemeToggle } from '@/shared/theme/ThemeToggle'
 import { buttonClasses } from './buttonClasses'
 
-const items = [
+const everyone = [
   { href: '/painel', label: 'Painel', icon: LayoutDashboard },
   { href: '/ordens', label: 'Ordens', icon: ClipboardList },
   { href: '/clientes', label: 'Clientes', icon: Users },
 ]
+const team = { href: '/equipe', label: 'Equipe', icon: ShieldCheck }
 
 const newOrderHref = '/ordens/nova'
 
-function activeIndex(pathname: string) {
+function activeIndex(items: typeof everyone, pathname: string) {
   const path = pathname.startsWith('/veiculos') ? '/clientes' : pathname
   return items.findIndex((item) => path === item.href || path.startsWith(`${item.href}/`))
 }
 
-type MechanicShellProps = { signOut: () => Promise<void>; children: ReactNode }
+type MechanicShellProps = { staff: { name: string; role: Role }; signOut: () => void; children: ReactNode }
 
-export function MechanicShell({ signOut, children }: MechanicShellProps) {
-  const active = activeIndex(usePathname())
+export function MechanicShell({ staff, signOut, children }: MechanicShellProps) {
+  const items = can(staff.role, 'team.manage') ? [...everyone, team] : everyone
+  const opensOrders = can(staff.role, 'order.open')
+  const identity = `${staff.name} · ${roleInfo[staff.role].label}`
+  const active = activeIndex(items, usePathname())
   const barHidden = useHideOnScroll()
-  const indicator = { '--active': active } as CSSProperties
+  const indicator = { '--active': active, '--count': items.length } as CSSProperties
   const quietAction = 'press flex h-10 w-full items-center gap-3 rounded-md px-3 text-[13px] font-semibold text-muted hover:bg-subtle hover:text-fg'
 
   return (
     <div className="min-h-dvh">
       <aside className="fixed inset-y-4 left-4 z-30 hidden w-64 flex-col rounded-2xl border border-line bg-glass p-4 shadow-card backdrop-blur-xl lg:flex print:hidden">
-        <Link href={newOrderHref} className={`${buttonClasses('primary', 'lg')} group`}>
-          <Plus size={20} strokeWidth={2.5} aria-hidden className="transition-transform duration-500 ease-(--spring-soft) group-hover:rotate-90" />
-          Nova ordem
-        </Link>
+        {opensOrders && (
+          <Link href={newOrderHref} className={`${buttonClasses('primary', 'lg')} group`}>
+            <Plus size={20} strokeWidth={2.5} aria-hidden className="transition-transform duration-500 ease-(--spring-soft) group-hover:rotate-90" />
+            Nova ordem
+          </Link>
+        )}
         <nav aria-label="Principal" className="flex flex-1 flex-col justify-center">
           <div
             style={indicator}
@@ -66,13 +73,16 @@ export function MechanicShell({ signOut, children }: MechanicShellProps) {
           </form>
           <div className="px-3 pt-4">
             <p className="font-display text-base font-extrabold tracking-tight">{shopName}</p>
-            <p className="kicker mt-0.5 text-[10px]">Oficina mecânica</p>
+            <p className="kicker mt-0.5 truncate text-[10px]">{identity}</p>
           </div>
         </div>
       </aside>
 
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-glass py-2 pr-2 pl-5 backdrop-blur-xl lg:hidden print:hidden">
-        <span className="font-display text-lg font-extrabold tracking-tight">{shopName}</span>
+        <span className="grid min-w-0">
+          <span className="font-display text-lg leading-tight font-extrabold tracking-tight">{shopName}</span>
+          <span className="kicker truncate text-[9px]">{identity}</span>
+        </span>
         <div className="flex items-center">
           <ThemeToggle />
           <form action={signOut}>
@@ -91,7 +101,7 @@ export function MechanicShell({ signOut, children }: MechanicShellProps) {
           aria-label="Principal"
           style={indicator}
           data-idle={active < 0}
-          className="relative grid h-16 flex-1 grid-cols-3 rounded-[26px] border border-line bg-glass p-1 shadow-card backdrop-blur-xl before:absolute before:inset-y-1 before:left-1 before:w-[calc((100%-0.5rem)/3)] before:translate-x-[calc(var(--active)*100%)] before:rounded-[22px] before:bg-subtle before:transition-[translate,opacity] before:duration-[460ms] before:ease-(--spring-soft) data-[idle=true]:before:opacity-0"
+          className="relative grid h-16 flex-1 auto-cols-fr grid-flow-col rounded-[26px] border border-line bg-glass p-1 shadow-card backdrop-blur-xl before:absolute before:inset-y-1 before:left-1 before:w-[calc((100%-0.5rem)/var(--count))] before:translate-x-[calc(var(--active)*100%)] before:rounded-[22px] before:bg-subtle before:transition-[translate,opacity] before:duration-[460ms] before:ease-(--spring-soft) data-[idle=true]:before:opacity-0"
         >
           {items.map(({ href, label, icon: Icon }, index) => (
             <Link
@@ -105,9 +115,11 @@ export function MechanicShell({ signOut, children }: MechanicShellProps) {
             </Link>
           ))}
         </nav>
-        <Link href={newOrderHref} aria-label="Nova ordem" className="press grid size-16 shrink-0 place-items-center rounded-[22px] bg-action text-onaction shadow-action">
-          <Plus size={26} strokeWidth={2.5} aria-hidden />
-        </Link>
+        {opensOrders && (
+          <Link href={newOrderHref} aria-label="Nova ordem" className="press grid size-16 shrink-0 place-items-center rounded-[22px] bg-action text-onaction shadow-action">
+            <Plus size={26} strokeWidth={2.5} aria-hidden />
+          </Link>
+        )}
       </div>
 
       <main className="mx-auto grid w-full max-w-5xl content-start gap-6 px-4 pt-4 pb-32 lg:max-w-none lg:py-8 lg:pr-8 lg:pl-[18.5rem]">

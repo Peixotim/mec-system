@@ -12,10 +12,5 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: false,
     timeout: 240_000,
-    env: {
-      MECHANIC_USER: 'mecanico',
-      MECHANIC_PASSWORD: 'e2epassword',
-      SESSION_SECRET: 'e2esecret',
-    },
   },
 })

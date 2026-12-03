@@ -35,7 +35,7 @@ O sistema da oficina precisa ter alma: tipografia com peso, números que contam 
 
 ## Componentes
 
-- **Campo** (`TextField`, `SelectField`, `TextArea`): rótulo `kicker` acima que fica vermelho com o foco, caixa preenchida, ícone opcional à esquerda, conteúdo opcional à direita.
+- **Campo** (`TextField`, `TextArea`): rótulo `kicker` acima que fica vermelho com o foco, caixa preenchida, ícone opcional à esquerda, conteúdo opcional à direita.
 - **Senha:** o olho fecha e abre desenhado (pálpebra achata, íris some, risco se desenha), em CSS.
 - **Botão de envio:** seta à direita; enquanto envia, o rótulo troca por "girando + texto" deslizando.
 - **Abas de acesso:** Oficina e Cliente com ícone, pílula deslizante.
@@ -47,9 +47,12 @@ O sistema da oficina precisa ter alma: tipografia com peso, números que contam 
 - **Painel:** saudação com data. Faturamento do mês em cartão de tinta com número que sobe, variação contra o mês anterior, linha das últimas entregas (só com três ou mais), margem e ticket médio. Pátio em anel com as três etapas e aviso da aprovação mais antiga.
 - **Listas:** busca com ícone e botão de tinta, filtros em pílula com contagem, alternância cartões e lista (lista a partir de 640px).
 - **Ordem de serviço:** abas Serviços e Orçamento com pílula deslizante; coluna lateral com andamento, relato e QR. Serviços numerados, fotos de antes e depois com área tracejada para enviar. Orçamento com total em cartão de tinta e barra de margem.
-- **Seção expansível:** ícone em ladrilho vermelho claro, seta que gira, abertura animada onde o navegador permite (`::details-content`).
+- **Modal** (`Modal`, sobre `<dialog>`): folha que sobe do rodapé no celular e janela central a partir de 640px, com o fundo desfocado. Cabeçalho com ícone em ladrilho, foco no primeiro campo, fecha ao salvar, no X, no Esc ou tocando fora. Usado em registrar serviço, adicionar item, novo cliente, edições e acessos.
+- **Seleção** (`SelectMenu`): botão com o ícone e a cor da opção, lista própria com marca na atual, setas e Esc no teclado. Para escolhas curtas dentro de formulário, cartões de rádio (`ChoiceField`).
+- **Andamento:** botão principal que leva à próxima etapa em um toque (enviar para aprovação, iniciar, finalizar com confirmação). A seleção fica abaixo para voltar ou pular.
+- **Equipe e papéis:** aba só do dono, cartões com avatar, usuário e selo do papel. Menu, botões e valores aparecem conforme o papel; o nome e o papel de quem entrou ficam junto do nome da oficina.
 - **Telas do cliente final:** casca estreita com cabeçalho de vidro (nome da oficina e tema). Na ordem, cartão do próximo passo em linguagem de cliente (carro recebido, orçamento pronto, em serviço, pronto para buscar) com o medidor de etapas, total do orçamento em cartão de tinta, relato e serviços numerados com fotos. Área logada com saudação pelo primeiro nome e cartões de OS por carro. No computador a casca abre até 64rem: carros lado a lado; na ordem, andamento, total e relato fixos à esquerda e serviços à direita; no orçamento, total fixo ao lado dos itens. No celular fica a coluna única.
-- **Código de acesso:** seis casas sobre um único campo nativo (colar, apagar e teclado numérico funcionam). A casa ativa sobe, o ponto entra com a mola de impacto, as casas tremem quando o acesso é recusado e o botão fica apagado até o formulário estar completo. Inspirado no PIN do colaborador do Komadi. O cliente entra com celular e código; o mecânico escolhe o código ou deixa sortear, e vê na ficha do cliente.
+- **Código de acesso:** seis casas sobre um único campo nativo (colar, apagar e teclado numérico funcionam). Um olho mostra os números para conferência. A casa ativa sobe, o ponto entra com a mola de impacto, as casas tremem quando o acesso é recusado e o botão fica apagado até o formulário estar completo. Inspirado no PIN do colaborador do Komadi. O cliente entra com celular e código; o mecânico escolhe o código ou deixa sortear, e vê na ficha do cliente.
 - **Telas de cadastro:** coluna única centralizada na área de conteúdo.
 - **Login:** desktop meio a meio, ondas vermelhas animadas à esquerda com cartão de vidro; formulário à direita. Celular só o formulário. Trocar entre Oficina e Cliente desliza a pílula, troca o título e move as ondas.
 

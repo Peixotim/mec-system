@@ -1,6 +1,18 @@
-import type { Customer, Database, QuoteItem, ServiceEntry, ServiceOrder, Vehicle } from './model'
+import type { Customer, Database, QuoteItem, ServiceEntry, ServiceOrder, Staff, Vehicle } from './model'
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
+
+function member(id: string, name: string, username: string, role: Staff['role'], salt: string, passwordHash: string): Staff {
+  return { id, name, username, role, salt, passwordHash, createdAt: daysAgo(90) }
+}
+
+// Sample accesses of the demo, all with the password nippon123.
+const sampleStaff = () => [
+  member('staffOwner', 'Dono da oficina', 'dono', 'owner', '05830f7013aa0ee676e2ab3f038677bc', '019993cd82bcd49289b5ccbd40059144b197df37f3847a2f44dcfd5e5b21460f'),
+  member('staffMechanic', 'Rafael Nunes', 'mecanico', 'mechanic', '67f771e3808679be0b42b8309b8281aa', '8d44b113c3f754a6743a87e5c332cdfb38e9aaa1b9bbe384c012762ede1bf80e'),
+  member('staffAttendant', 'Bia Martins', 'atendente', 'attendant', '69319e5e52ce0b13a04b19d218dd314c', '8840f1710a017ab4f2f969e941057fcd31e6cdd5d573225aabf9aa109d4d33d3'),
+  member('staffFinance', 'Carla Dias', 'financeiro', 'finance', 'c2ba8fde22e3d38a30a3e5b1f86b5c89', 'e70316ded2e2ac44f5955a8439df90b1b658bae5e8f2b68d32e270487446bcb0'),
+]
 
 function customer(name: string, phone: string, accessCode: string): Customer {
   return { id: crypto.randomUUID(), name, phone, accessCode, createdAt: daysAgo(90) }
@@ -50,6 +62,7 @@ export function seedDatabase(): Database {
   const onix = vehicle(marina, 'MNO2C45', 'Chevrolet', 'Onix', 2022)
 
   return {
+    staff: sampleStaff(),
     customers: [marina, carlos, ana],
     vehicles: [civic, argo, gol, onix],
     orders: [

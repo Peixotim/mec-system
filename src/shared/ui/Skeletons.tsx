@@ -20,7 +20,7 @@ export function WorkshopSkeleton() {
 
 export function NarrowSkeleton() {
   return (
-    <div role="status" className="mx-auto grid w-full max-w-lg gap-6 px-4 pt-20">
+    <div role="status" className="mx-auto grid w-full max-w-lg gap-6 px-4 pt-20 lg:max-w-5xl lg:pt-28">
       <span className="sr-only">Carregando</span>
       <div className="grid gap-3">
         <div className={`h-3 w-32 rounded-full ${block}`} />

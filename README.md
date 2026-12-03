@@ -1,0 +1,62 @@
+# Sistema da oficina
+
+Protótipo navegável: o mecânico cadastra clientes e veículos, abre ordens de serviço, documenta o trabalho com fotos, monta o orçamento e finaliza. O cliente vê o resultado por QR code ou entrando com placa e celular.
+
+Especificação completa: `docs/superpowers/specs/2026-12-03-prototipo-oficina-design.md`.
+
+## Stack
+
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, zod, lucide-react, qrcode, Vitest, Playwright, pnpm.
+
+## Arquitetura
+
+```
+src/
+  app/          rotas finas: buscam dados e compõem
+  features/     auth, customers, vehicles, orders, quotes
+  shared/       ui, theme, auth, data, lib
+data/           db.json e fotos, fora do git
+```
+
+Server Components leem, Server Actions gravam. `shared/data` é o único código que sabe onde os dados moram; o back em NestJS substitui essa camada.
+
+## Design
+
+Derivado do Aperam COE Design System. Azul cobalto como cor de ação, neutros sem matiz, linhas finas. Bricolage Grotesque em títulos, Instrument Sans na interface. Tokens em `src/styles/tokens.css`, claro e escuro por `light-dark()`.
+
+## Regras
+
+- Situação da OS: Aberta, Aguardando aprovação, Em execução, Concluída. Concluída é somente leitura até reabrir.
+- Situação do veículo é calculada a partir das ordens.
+- QR code existe só em OS concluída.
+- O cliente nunca recebe custo nem margem.
+
+## Desenvolvimento
+
+```bash
+pnpm install
+cp .env.example .env.local   # troque as senhas
+pnpm dev
+pnpm lint && pnpm typecheck && pnpm test
+pnpm exec playwright install chromium   # uma vez
+pnpm e2e
+```
+
+## Demonstração para o mecânico
+
+1. Notebook e celulares na mesma rede Wi-Fi.
+2. `pnpm demo` faz o build e sobe na porta 3000.
+3. Descubra o IP do notebook com `ipconfig` (linha "Endereço IPv4").
+4. Se o celular não abrir, libere o Node.js no Firewall do Windows para redes privadas.
+5. Abra `http://IP:3000` no celular. Não use `localhost`: o QR code aponta para o endereço que está aberto.
+6. Entre como mecânico com o usuário e a senha do `.env.local`.
+7. Roteiro: Nova ordem com a placa do carro dele, registrar um serviço com foto de antes e depois, lançar o orçamento, finalizar e pedir para ele escanear o QR code.
+8. Entrada do cliente com dados de exemplo: placa `ABC1D23`, celular `31988887777`.
+
+Para zerar e voltar aos dados de exemplo, pare o servidor e apague a pasta `data/`.
+
+## Limites do protótipo
+
+- Dados em arquivo e fotos em disco, um único processo. Não publicar em hospedagem sem disco persistente.
+- Acesso do cliente por placa e celular é fraco por escolha. Rever antes do sistema real.
+- Quem tem o link do QR code vê aquela ordem, sem custos e sem telefone.

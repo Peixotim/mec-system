@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { signOut } from "@/features/auth";
+import { VehicleHistory } from "@/features/vehicles";
+import { requireCustomer } from "@/shared/auth/guards";
+import { getCustomer } from "@/shared/data/customers";
+import { listOrderSummaries } from "@/shared/data/summaries";
+import { listVehicles, vehicleStatus } from "@/shared/data/vehicles";
+import { buttonClasses } from "@/shared/ui/buttonClasses";
+import { NarrowPage } from "@/shared/ui/NarrowPage";
+
+export const metadata: Metadata = { title: "Meus serviços" };
+
+export default async function CustomerAreaPage() {
+  const customerId = await requireCustomer();
+  const [customer, vehicles, summaries] = await Promise.all([getCustomer(customerId), listVehicles(customerId), listOrderSummaries()]);
+
+  return (
+    <NarrowPage title={`Olá, ${customer!.name.split(" ")[0]}`} description="Seus veículos e tudo que a oficina registrou.">
+      {vehicles.map((vehicle) => {
+        const own = summaries.filter((summary) => summary.vehicle.id === vehicle.id);
+        return (
+          <VehicleHistory
+            key={vehicle.id}
+            vehicle={vehicle}
+            status={vehicleStatus(own.map((summary) => summary.order))}
+            rows={own.map(({ order, totalCents }) => ({
+              href: `/cliente/ordens/${order.id}`,
+              number: order.number,
+              plate: vehicle.plate,
+              title: order.complaint,
+              subtitle: `${vehicle.brand} ${vehicle.model}`,
+              status: order.status,
+              createdAt: order.createdAt,
+              totalCents,
+            }))}
+          />
+        );
+      })}
+      <form action={signOut.bind(null, "customer")} className="grid">
+        <button type="submit" className={buttonClasses("secondary")}>
+          Sair
+        </button>
+      </form>
+    </NarrowPage>
+  );
+}

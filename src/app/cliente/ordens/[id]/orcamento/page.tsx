@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClientQuote } from "@/features/quotes";
 import { requireCustomer } from "@/shared/auth/guards";
-import { buttonClasses } from "@/shared/ui/buttonClasses";
 import { NarrowPage } from "@/shared/ui/NarrowPage";
+import { PlateTag } from "@/shared/ui/PlateTag";
 import { ownedOrder } from "../../../ownedOrder";
 
 export const metadata: Metadata = { title: "Orçamento" };
@@ -15,11 +14,13 @@ export default async function CustomerQuotePage({ params }: PageProps<"/cliente/
   if (!order) notFound();
 
   return (
-    <NarrowPage title="Orçamento" description={`${order.vehicle.brand} ${order.vehicle.model} · ${order.vehicle.plate}`}>
+    <NarrowPage
+      back={{ href: `/cliente/ordens/${id}`, label: "Serviço" }}
+      kicker={`${order.vehicle.brand} ${order.vehicle.model}`}
+      title="Orçamento"
+      description={<PlateTag plate={order.vehicle.plate} />}
+    >
       <ClientQuote order={order} />
-      <Link href={`/cliente/ordens/${id}`} className={buttonClasses("secondary", "lg")}>
-        Voltar ao serviço
-      </Link>
     </NarrowPage>
   );
 }

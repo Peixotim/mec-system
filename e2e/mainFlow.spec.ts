@@ -11,12 +11,16 @@ async function pngPhoto(page: Page) {
   return { name: 'before.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') }
 }
 
-test('mechanic documents and finishes an order, the client reads it without seeing costs', async ({ page, context }) => {
+async function signInStaff(page: Page, user: string, password: string) {
   await page.goto('/entrar')
-  await page.getByLabel('Usuário').fill('mecanico')
-  await page.getByLabel('Senha', { exact: true }).fill('e2epassword')
+  await page.getByLabel('Usuário').fill(user)
+  await page.getByLabel('Senha', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Entrar' }).click()
   await page.waitForURL('**/painel')
+}
+
+test('the shop documents and finishes an order, the client reads it without seeing costs', async ({ page, context }) => {
+  await signInStaff(page, 'dono', 'nippon123')
 
   await page.goto('/ordens/nova')
   await page.getByLabel('Placa do veículo').fill('tst1e23')
@@ -56,8 +60,9 @@ test('mechanic documents and finishes an order, the client reads it without seei
   await page.getByRole('dialog').getByRole('button', { name: 'Finalizar' }).click()
   const link = await page.getByLabel('Link do cliente').inputValue()
 
-  // Demo data lives in this browser, so the client is the same browser without the mechanic session.
-  await context.clearCookies()
+  // Demo data lives in this browser, so the client is the same browser after the staff signs out.
+  await page.getByRole('button', { name: 'Sair' }).click()
+  await page.waitForURL('**/entrar')
   const client = await context.newPage()
   await client.goto(new URL(link).pathname)
   await expect(client.getByRole('heading', { name: 'Seu Fiat Pulse está pronto' })).toBeVisible()
@@ -74,4 +79,31 @@ test('mechanic documents and finishes an order, the client reads it without seei
   await client.getByLabel('Código de acesso').fill('482913')
   await client.getByRole('button', { name: 'Ver meus serviços' }).click()
   await expect(client.getByRole('link', { name: /Barulho na suspensão/ })).toBeVisible()
+})
+
+test('the owner creates a mechanic access that never sees cost nor the team', async ({ page }) => {
+  await signInStaff(page, 'dono', 'nippon123')
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Equipe' }).click()
+  await page.getByRole('button', { name: 'Novo acesso' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Nome').fill('João Silva')
+  await dialog.getByLabel('Usuário').fill('joao')
+  await dialog.getByLabel('Senha', { exact: true }).fill('segredo1')
+  await dialog.getByRole('button', { name: 'Criar acesso' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('@joao')).toBeVisible()
+  await page.getByRole('button', { name: 'Sair' }).click()
+  await page.waitForURL('**/entrar')
+
+  await signInStaff(page, 'joao', 'segredo1')
+  await expect(page.getByRole('link', { name: 'Equipe' })).toHaveCount(0)
+  await expect(page.getByText('Faturamento')).toHaveCount(0)
+  await page.goto('/equipe')
+  await expect(page).toHaveURL(/\/painel$/)
+  await page.goto('/ordens')
+  await page.getByRole('link', { name: /ABC1D23/ }).click()
+  await page.getByRole('link', { name: 'Orçamento' }).click()
+  await expect(page.getByText('Total do cliente')).toBeVisible()
+  await expect(page.getByText(/Custo|Sua margem/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Adicionar item' })).toHaveCount(0)
 })

@@ -7,7 +7,7 @@ export function NarrowPage({ title, description, children }: { title: string; de
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between py-3">
-        <Link href="/" className="font-display text-lg font-bold tracking-tight">
+        <Link href="/" className="flex min-h-11 items-center font-display text-lg font-bold tracking-tight">
           {shopName}
         </Link>
         <ThemeToggle />

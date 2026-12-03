@@ -25,7 +25,7 @@ export function MechanicShell({ signOut, children }: { signOut: ReactNode; child
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
       <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:items-stretch lg:justify-start lg:gap-6 lg:border-r lg:border-b-0 lg:p-3 print:hidden">
-        <Link href="/painel" className="font-display text-lg font-bold tracking-tight lg:px-3 lg:pt-2">
+        <Link href="/painel" className="flex min-h-11 items-center font-display text-lg font-bold tracking-tight lg:px-3">
           {shopName}
         </Link>
         <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:static lg:grid-cols-1 lg:gap-1 lg:border-0 lg:pb-0">

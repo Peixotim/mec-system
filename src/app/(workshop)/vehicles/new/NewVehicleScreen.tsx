@@ -21,11 +21,11 @@ function NewVehicle({ customerId }: { customerId: string }) {
   const database = useDatabase();
   if (!database) return <WorkshopSkeleton />;
   const customer = getCustomer(database, customerId);
-  if (!customer) redirect("/clientes");
+  if (!customer) redirect("/customers");
 
   return (
     <FormColumn>
-      <PageHeader kicker={customer.name} title="Novo veículo" back={{ href: `/clientes/${customer.id}`, label: customer.name }} />
+      <PageHeader kicker={customer.name} title="Novo veículo" back={{ href: `/customers/${customer.id}`, label: customer.name }} />
       <div className="rounded-xl bg-surface p-5 shadow-card sm:p-8">
         <VehicleForm customerId={customer.id} />
       </div>

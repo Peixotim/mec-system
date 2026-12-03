@@ -38,4 +38,25 @@ pnpm install
 cp .env.example .env.local   # troque as senhas
 pnpm dev
 pnpm lint && pnpm typecheck && pnpm test
+pnpm exec playwright install chromium   # uma vez
+pnpm e2e
 ```
+
+## Demonstração para o mecânico
+
+1. Notebook e celulares na mesma rede Wi-Fi.
+2. `pnpm demo` faz o build e sobe na porta 3000.
+3. Descubra o IP do notebook com `ipconfig` (linha "Endereço IPv4").
+4. Se o celular não abrir, libere o Node.js no Firewall do Windows para redes privadas.
+5. Abra `http://IP:3000` no celular. Não use `localhost`: o QR code aponta para o endereço que está aberto.
+6. Entre como mecânico com o usuário e a senha do `.env.local`.
+7. Roteiro: Nova ordem com a placa do carro dele, registrar um serviço com foto de antes e depois, lançar o orçamento, finalizar e pedir para ele escanear o QR code.
+8. Entrada do cliente com dados de exemplo: placa `ABC1D23`, celular `31988887777`.
+
+Para zerar e voltar aos dados de exemplo, pare o servidor e apague a pasta `data/`.
+
+## Limites do protótipo
+
+- Dados em arquivo e fotos em disco, um único processo. Não publicar em hospedagem sem disco persistente.
+- Acesso do cliente por placa e celular é fraco por escolha. Rever antes do sistema real.
+- Quem tem o link do QR code vê aquela ordem, sem custos e sem telefone.

@@ -43,7 +43,7 @@ export function CustomersScreen({ search }: { search: string }) {
           )
         }
       />
-      <SearchForm action="/clientes" label="Nome, celular ou placa" defaultValue={search} />
+      <SearchForm action="/customers" label="Nome, celular ou placa" defaultValue={search} />
       {customers.length ? (
         <CustomerList
           customers={customers.map((customer) => ({

@@ -1,11 +1,14 @@
+import { parseWhole } from './wholeNumber'
+
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
 export function parseMoney(input: string): number | null {
   const raw = input.replace(/R\$|\s/g, '')
-  const dotIsDecimal = /^\d+\.\d{1,2}$/.test(raw)
-  const normalized = dotIsDecimal ? raw : raw.replace(/\./g, '').replace(',', '.')
-  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
-  return Math.round(Number(normalized) * 100)
+  if (/^\d+\.\d{1,2}$/.test(raw)) return Math.round(Number(raw) * 100)
+  const [whole, cents = '', ...rest] = raw.split(',')
+  const units = parseWhole(whole)
+  if (units === null || rest.length > 0 || !/^(\d{1,2})?$/.test(cents) || raw.endsWith(',')) return null
+  return units * 100 + Number(cents.padEnd(2, '0'))
 }
 
 export function formatMoney(cents: number): string {

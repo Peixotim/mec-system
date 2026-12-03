@@ -1,52 +1,118 @@
 'use client'
 
-import { ClipboardList, LayoutDashboard, Plus, Users } from 'lucide-react'
+import { ClipboardList, LayoutDashboard, LogOut, Plus, Users } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { shopName } from '@/shared/config'
+import { useHideOnScroll } from '@/shared/lib/useHideOnScroll'
 import { ThemeToggle } from '@/shared/theme/ThemeToggle'
+import { buttonClasses } from './buttonClasses'
 
 const items = [
   { href: '/painel', label: 'Painel', icon: LayoutDashboard },
   { href: '/ordens', label: 'Ordens', icon: ClipboardList },
-  { href: '/ordens/nova', label: 'Nova', icon: Plus },
   { href: '/clientes', label: 'Clientes', icon: Users },
 ]
 
-function activeHref(pathname: string) {
+const newOrderHref = '/ordens/nova'
+
+function activeIndex(pathname: string) {
   const path = pathname.startsWith('/veiculos') ? '/clientes' : pathname
-  return items.filter((item) => path === item.href || path.startsWith(`${item.href}/`)).at(-1)?.href
+  return items.findIndex((item) => path === item.href || path.startsWith(`${item.href}/`))
 }
 
-export function MechanicShell({ signOut, children }: { signOut: ReactNode; children: ReactNode }) {
-  const active = activeHref(usePathname())
+type MechanicShellProps = { signOut: () => Promise<void>; children: ReactNode }
+
+export function MechanicShell({ signOut, children }: MechanicShellProps) {
+  const active = activeIndex(usePathname())
+  const barHidden = useHideOnScroll()
+  const indicator = { '--active': active } as CSSProperties
+  const quietAction = 'press flex h-10 w-full items-center gap-3 rounded-md px-3 text-[13px] font-semibold text-muted hover:bg-subtle hover:text-fg'
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
-      <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:items-stretch lg:justify-start lg:gap-6 lg:border-r lg:border-b-0 lg:p-3 print:hidden">
-        <Link href="/painel" className="flex min-h-11 items-center font-display text-lg font-bold tracking-tight lg:px-3">
-          {shopName}
+    <div className="min-h-dvh">
+      <aside className="fixed inset-y-4 left-4 z-30 hidden w-64 flex-col rounded-2xl border border-line bg-glass p-4 shadow-card backdrop-blur-xl lg:flex print:hidden">
+        <Link href={newOrderHref} className={`${buttonClasses('primary', 'lg')} group`}>
+          <Plus size={20} strokeWidth={2.5} aria-hidden className="transition-transform duration-500 ease-(--spring-soft) group-hover:rotate-90" />
+          Nova ordem
         </Link>
-        <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:static lg:grid-cols-1 lg:gap-1 lg:border-0 lg:pb-0">
-          {items.map(({ href, label, icon: Icon }) => (
+        <nav aria-label="Principal" className="flex flex-1 flex-col justify-center">
+          <div
+            style={indicator}
+            data-idle={active < 0}
+            className="relative grid gap-1 before:absolute before:inset-x-0 before:top-0 before:h-12 before:translate-y-[calc(var(--active)*52px)] before:rounded-md before:bg-fg before:transition-[translate,opacity] before:duration-[460ms] before:ease-(--spring-soft) data-[idle=true]:before:opacity-0"
+          >
+            {items.map(({ href, label, icon: Icon }, index) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={index === active ? 'page' : undefined}
+                className="relative flex h-12 items-center gap-3 rounded-md px-3 text-[15px] font-semibold text-fg/80 transition-colors duration-200 not-aria-[current=page]:hover:bg-subtle aria-[current=page]:text-page"
+              >
+                <Icon size={19} strokeWidth={2.25} aria-hidden />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+        <div className="grid gap-0.5">
+          <ThemeToggle showLabel className="flex h-10 w-full items-center gap-3 px-3 text-[13px] font-semibold" />
+          <form action={signOut}>
+            <button type="submit" className={quietAction}>
+              <LogOut size={16} aria-hidden />
+              Sair
+            </button>
+          </form>
+          <div className="px-3 pt-4">
+            <p className="font-display text-base font-extrabold tracking-tight">{shopName}</p>
+            <p className="kicker mt-0.5 text-[10px]">Oficina mecânica</p>
+          </div>
+        </div>
+      </aside>
+
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-glass py-2 pr-2 pl-5 backdrop-blur-xl lg:hidden print:hidden">
+        <span className="font-display text-lg font-extrabold tracking-tight">{shopName}</span>
+        <div className="flex items-center">
+          <ThemeToggle />
+          <form action={signOut}>
+            <button type="submit" aria-label="Sair" className="press grid size-11 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg">
+              <LogOut size={20} aria-hidden />
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <div
+        data-hidden={barHidden}
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2.5 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-500 ease-(--spring-soft) data-[hidden=true]:translate-y-[calc(100%+1rem)] lg:hidden print:hidden"
+      >
+        <nav
+          aria-label="Principal"
+          style={indicator}
+          data-idle={active < 0}
+          className="relative grid h-16 flex-1 grid-cols-3 rounded-[26px] border border-line bg-glass p-1 shadow-card backdrop-blur-xl before:absolute before:inset-y-1 before:left-1 before:w-[calc((100%-0.5rem)/3)] before:translate-x-[calc(var(--active)*100%)] before:rounded-[22px] before:bg-subtle before:transition-[translate,opacity] before:duration-[460ms] before:ease-(--spring-soft) data-[idle=true]:before:opacity-0"
+        >
+          {items.map(({ href, label, icon: Icon }, index) => (
             <Link
               key={href}
               href={href}
-              aria-current={active === href ? 'page' : undefined}
-              className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted aria-[current=page]:font-semibold aria-[current=page]:text-link lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-sm lg:px-3 lg:text-sm lg:aria-[current=page]:bg-soft lg:aria-[current=page]:text-onsoft"
+              aria-current={index === active ? 'page' : undefined}
+              className="press relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted aria-[current=page]:text-fg"
             >
-              <Icon size={22} aria-hidden />
+              <Icon size={22} strokeWidth={2.1} aria-hidden />
               {label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-1 lg:mt-auto lg:justify-between">
-          <ThemeToggle />
-          {signOut}
-        </div>
-      </header>
-      <main className="mx-auto grid w-full max-w-5xl content-start gap-6 px-4 pt-4 pb-28 lg:px-8 lg:py-8">{children}</main>
+        <Link href={newOrderHref} aria-label="Nova ordem" className="press grid size-16 shrink-0 place-items-center rounded-[22px] bg-action text-onaction shadow-action">
+          <Plus size={26} strokeWidth={2.5} aria-hidden />
+        </Link>
+      </div>
+
+      <main className="mx-auto grid w-full max-w-5xl content-start gap-6 px-4 pt-4 pb-32 lg:max-w-none lg:py-8 lg:pr-8 lg:pl-[18.5rem]">
+        <div className="mx-auto grid w-full max-w-5xl content-start gap-6">{children}</div>
+      </main>
     </div>
   )
 }

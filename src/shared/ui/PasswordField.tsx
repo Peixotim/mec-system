@@ -1,17 +1,16 @@
 'use client'
 
-import { Eye, EyeOff } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useState, type InputHTMLAttributes } from 'react'
-import { FloatingField } from './FloatingField'
+import { TextField } from './TextField'
 
-type PasswordFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { label: string; name: string }
+type PasswordFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { label: string; name: string; icon?: LucideIcon }
 
 export function PasswordField(props: PasswordFieldProps) {
   const [visible, setVisible] = useState(false)
-  const Icon = visible ? EyeOff : Eye
 
   return (
-    <FloatingField
+    <TextField
       {...props}
       type={visible ? 'text' : 'password'}
       trailing={
@@ -19,9 +18,14 @@ export function PasswordField(props: PasswordFieldProps) {
           type="button"
           onClick={() => setVisible(!visible)}
           aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
-          className="press grid size-11 shrink-0 place-items-center rounded-sm text-muted hover:bg-subtle hover:text-fg"
+          className="press grid size-11 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg"
         >
-          <Icon size={20} aria-hidden />
+          <svg data-open={visible} viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden className="eye">
+            <path d="M2 12C7 18.5 17 18.5 22 12" />
+            <path className="eyeLid" d="M2 12C7 5.5 17 5.5 22 12" />
+            <circle className="eyeIris" cx="12" cy="12" r="3" />
+            <path className="eyeSlash" pathLength={1} d="M5 19L19 5" />
+          </svg>
         </button>
       }
     />

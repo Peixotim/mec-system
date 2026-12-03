@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  --bg-page: light-dark(#f8f8f8, #111111);
+  --bg-surface: light-dark(#ffffff, #1c1c1c);
+  --bg-subtle: light-dark(#f2f2f2, #2c2c2c);
+  --text-primary: light-dark(#111111, #f8f8f8);
+  --text-secondary: light-dark(#545454, #a3a3a3);
+  --border-subtle: light-dark(#e6e6e6, #2c2c2c);
+  --border-control: #737373;
+  --action-primary: light-dark(#1d4ed8, #2563eb);
+  --action-primary-hover: light-dark(#1e40af, #1d4ed8);
+  --on-action-primary: #ffffff;
+  --text-link: light-dark(#1d4ed8, #8ab4ff);
+  --action-subtle: light-dark(#eaf1ff, #0f1f45);
+  --on-action-subtle: light-dark(#1e3a8a, #cfe0ff);
+  --warn-bg: light-dark(#fff4dd, #3a2a05);
+  --warn-text: light-dark(#8a5300, #ffcf7a);
+  --ok-bg: light-dark(#e5f6ee, #0b2f20);
+  --ok-text: light-dark(#14653f, #7be0ae);
+  --danger-text: light-dark(#c4252b, #ff8a80);
+}

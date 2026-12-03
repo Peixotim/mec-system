@@ -1,24 +1,30 @@
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { shopName } from '@/shared/config'
 import { ThemeToggle } from '@/shared/theme/ThemeToggle'
+import { PageHeader } from './PageHeader'
 
-export function NarrowPage({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+type NarrowPageProps = {
+  title: ReactNode
+  kicker?: ReactNode
+  description?: ReactNode
+  back?: { href: string; label: string }
+  children: ReactNode
+}
+
+export function NarrowPage({ children, ...header }: NarrowPageProps) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <header className="flex items-center justify-between py-3">
-        <Link href="/" className="flex min-h-11 items-center font-display text-lg font-bold tracking-tight">
-          {shopName}
-        </Link>
-        <ThemeToggle />
-      </header>
-      <main className="grid content-start gap-6 pt-6">
-        <div className="grid gap-1">
-          <h1 className="font-display text-3xl font-bold tracking-tight">{title}</h1>
-          {description && <p className="text-muted">{description}</p>}
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 border-b border-line bg-glass backdrop-blur-xl print:hidden">
+        <div className="mx-auto flex w-full max-w-lg items-center justify-between py-2 pr-2 pl-5">
+          <span className="font-label text-[13px] font-bold tracking-[0.12em] uppercase">{shopName}</span>
+          <ThemeToggle />
         </div>
+      </header>
+      <main className="mx-auto grid w-full max-w-lg content-start gap-6 px-4 pt-6 pb-10">
+        <PageHeader {...header} />
         {children}
       </main>
+      <footer className="mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-xs text-muted">{shopName} · Oficina mecânica</footer>
     </div>
   )
 }

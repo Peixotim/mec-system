@@ -1,6 +1,6 @@
 # Sistema da oficina
 
-Protótipo navegável: o mecânico cadastra clientes e veículos, abre ordens de serviço, documenta o trabalho com fotos, monta o orçamento e finaliza. O cliente vê o resultado por QR code ou entrando com placa e celular.
+Protótipo navegável: o mecânico cadastra clientes e veículos, abre ordens de serviço, documenta o trabalho com fotos, monta o orçamento e finaliza. O cliente vê o resultado por QR code ou entrando com celular e código de acesso de 6 números.
 
 Especificação completa: `docs/superpowers/specs/2026-12-03-prototipo-oficina-design.md`.
 
@@ -50,7 +50,7 @@ pnpm e2e
 5. Abra `http://IP:3000` no celular. Não use `localhost`: o QR code aponta para o endereço que está aberto.
 6. Entre como mecânico com o usuário e a senha do `.env.local`.
 7. Roteiro: Nova ordem com a placa do carro dele, registrar um serviço com foto de antes e depois, lançar o orçamento, finalizar e abrir "Ver como o cliente".
-8. Entrada do cliente com dados de exemplo: placa `ABC1D23`, celular `31988887777`.
+8. Entrada do cliente com dados de exemplo: celular `31988887777`, código `246810`.
 
 Para zerar e voltar aos dados de exemplo, use "Restaurar exemplo" no fim do painel.
 
@@ -62,6 +62,6 @@ Para zerar e voltar aos dados de exemplo, use "Restaurar exemplo" no fim do pain
 ## Limites do protótipo
 
 - Dados só no navegador: o QR code e a área do cliente funcionam apenas no navegador onde a ordem foi criada.
-- Acesso do cliente por placa e celular é fraco por escolha. Rever antes do sistema real.
+- Acesso do cliente por celular e código é conferido no navegador. No sistema real, conferir no servidor, com limite de tentativas e código guardado com hash.
 - O custo interno fica no navegador de quem usa a demonstração. Com back-end real, ele não sai do servidor.
 - Quem tem o link do QR code vê aquela ordem, sem custos e sem telefone.

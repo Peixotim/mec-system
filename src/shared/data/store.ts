@@ -1,36 +1,20 @@
 'use client'
 import { useSyncExternalStore } from 'react'
+import { browserStorage } from '@/shared/lib/storage'
 import type { Database } from './model'
 import { clearPhotos } from './photos'
 import { seedDatabase } from './seed'
 
 // Change the suffix when the stored shape changes, so old demo data is replaced.
-const storageKey = 'workshopDatabaseV2'
-
-// The demo keeps everything in the visitor's browser; tests and browsers without storage fall back to memory.
-const memory = new Map<string, string>()
-const storage = {
-  get: (key: string) =>
-    typeof localStorage === 'undefined'
-      ? (memory.get(key) ?? null)
-      : localStorage.getItem(key),
-  set: (key: string, value: string) =>
-    typeof localStorage === 'undefined'
-      ? memory.set(key, value)
-      : localStorage.setItem(key, value),
-  remove: (key: string) =>
-    typeof localStorage === 'undefined'
-      ? memory.delete(key)
-      : localStorage.removeItem(key),
-}
+const storageKey = 'workshopDatabaseV3'
 
 let cached: Database | null = null
 const listeners = new Set<() => void>()
 
 function load(): Database {
-  const raw = storage.get(storageKey)
+  const raw = browserStorage.get(storageKey)
   const database = raw ? (JSON.parse(raw) as Database) : seedDatabase()
-  if (!raw) storage.set(storageKey, JSON.stringify(database))
+  if (!raw) browserStorage.set(storageKey, JSON.stringify(database))
   cached = database
   return database
 }
@@ -48,14 +32,14 @@ export async function updateDatabase<T>(
 ): Promise<T> {
   const database = structuredClone(readDatabase())
   const result = change(database)
-  storage.set(storageKey, JSON.stringify(database))
+  browserStorage.set(storageKey, JSON.stringify(database))
   cached = database
   notify()
   return result
 }
 
 export async function resetDatabase() {
-  storage.remove(storageKey)
+  browserStorage.remove(storageKey)
   cached = null
   await clearPhotos()
   notify()

@@ -1,0 +1,34 @@
+import { render, screen } from '@testing-library/react'
+import { expect, test } from 'vitest'
+import type { ClientOrder } from '@/shared/data/clientView'
+import { ClientOrderView } from './ClientOrderView'
+
+const order = (status: ClientOrder['status'], finishedAt: string | null = null) =>
+  ({
+    number: 7,
+    status,
+    complaint: 'Barulho na suspensão',
+    mileageKm: 15000,
+    createdAt: '2026-12-01T12:00:00Z',
+    finishedAt,
+    vehicle: { plate: 'TST1E23', brand: 'Fiat', model: 'Pulse', year: 2024 },
+    entries: [],
+    items: [],
+    totalCents: 18000,
+  }) as ClientOrder
+
+test.each([
+  ['open', 'Carro recebido'],
+  ['awaitingApproval', 'Orçamento pronto'],
+  ['inProgress', 'Em serviço'],
+] as const)('a %s order tells the customer where the car is', (status, headline) => {
+  render(<ClientOrderView order={order(status)} quoteHref="/os/abc/orcamento" />)
+  expect(screen.getByText(headline)).toBeInTheDocument()
+})
+
+test('a finished order says when it was done and links to the quote', () => {
+  render(<ClientOrderView order={order('finished', '2026-12-03T15:00:00Z')} quoteHref="/os/abc/orcamento" />)
+  expect(screen.getByText('Pronto para buscar')).toBeInTheDocument()
+  expect(screen.getByText(/Concluído em 03\/12\/2026/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Ver itens/ })).toHaveAttribute('href', '/os/abc/orcamento')
+})

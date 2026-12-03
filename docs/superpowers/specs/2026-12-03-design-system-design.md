@@ -48,6 +48,7 @@ O sistema da oficina precisa ter alma: tipografia com peso, números que contam 
 - **Listas:** busca com ícone e botão de tinta, filtros em pílula com contagem, alternância cartões e lista (lista a partir de 640px).
 - **Ordem de serviço:** abas Serviços e Orçamento com pílula deslizante; coluna lateral com andamento, relato e QR. Serviços numerados, fotos de antes e depois com área tracejada para enviar. Orçamento com total em cartão de tinta e barra de margem.
 - **Seção expansível:** ícone em ladrilho vermelho claro, seta que gira, abertura animada onde o navegador permite (`::details-content`).
+- **Telas do cliente final:** casca estreita com cabeçalho de vidro (nome da oficina e tema). Na ordem, cartão do próximo passo em linguagem de cliente (carro recebido, orçamento pronto, em serviço, pronto para buscar) com o medidor de etapas, total do orçamento em cartão de tinta, relato e serviços numerados com fotos. Área logada com saudação pelo primeiro nome e cartões de OS por carro.
 - **Login:** desktop meio a meio, ondas vermelhas animadas à esquerda com cartão de vidro; formulário à direita. Celular só o formulário. Trocar entre Oficina e Cliente desliza a pílula, troca o título e move as ondas.
 
 ## Entregas
@@ -56,6 +57,6 @@ O sistema da oficina precisa ter alma: tipografia com peso, números que contam 
 2. Painel: saudação, faturamento em destaque, indicadores com órgão próprio, número que sobe. Feita.
 3. Listas: cartões com chip de estado, filtros em pílula, alternância cartões e lista. Feita.
 4. Ordem de serviço, orçamento, fichas de cliente e veículo, formulários. Feita.
-5. Telas do cliente final. ← próxima
+5. Telas do cliente final. Feita.
 
 Cada entrega passa pelo dono antes da próxima.

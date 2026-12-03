@@ -1,62 +1,111 @@
-import { ChevronRight } from 'lucide-react'
+import { ArrowRight, CalendarDays, Gauge, Wrench } from 'lucide-react'
 import Link from 'next/link'
+import type { OrderStatus } from '@/shared/data/model'
 import type { ClientOrder } from '@/shared/data/clientView'
 import { formatDate } from '@/shared/lib/date'
 import { formatMoney } from '@/shared/lib/money'
-import { formatOrderNumber } from '@/shared/lib/orderNumber'
-import { panelClasses } from '@/shared/ui/panelClasses'
+import { toneChips } from '@/shared/ui/Badge'
+import { EmptyState } from '@/shared/ui/EmptyState'
+import { orderStatuses } from '@/shared/ui/orderStatus'
 import { PhotoFrame } from '@/shared/ui/PhotoFrame'
-import { StatusBadge } from '@/shared/ui/StatusBadge'
+import { Section } from '@/shared/ui/Section'
+import { StageMeter } from '@/shared/ui/StageMeter'
 
 const photoLabels = { before: 'Antes', after: 'Depois' }
 
+const nextSteps: Record<OrderStatus, { headline: string; text: (order: ClientOrder) => string }> = {
+  open: { headline: 'Carro recebido', text: () => 'A oficina está avaliando o que precisa ser feito.' },
+  awaitingApproval: { headline: 'Orçamento pronto', text: () => 'Confira os itens e fale com a oficina para aprovar.' },
+  inProgress: { headline: 'Em serviço', text: () => 'O serviço está sendo feito. Cada etapa aparece aqui, com foto.' },
+  finished: { headline: 'Pronto para buscar', text: (order) => `Concluído em ${formatDate(order.finishedAt!)}.` },
+}
+
 export function ClientOrderView({ order, quoteHref }: { order: ClientOrder; quoteHref: string }) {
+  const step = nextSteps[order.status]
+  const { icon: StatusIcon, tone } = orderStatuses[order.status]
+
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-muted tabular-nums">
-        <StatusBadge status={order.status} />
-        <span>
-          OS {formatOrderNumber(order.number)} · {order.vehicle.plate} ·{' '}
-          {order.finishedAt ? `concluída em ${formatDate(order.finishedAt)}` : `aberta em ${formatDate(order.createdAt)}`}
-        </span>
-      </div>
-      <Link href={quoteHref} className={`${panelClasses} flex items-center justify-between gap-3 p-4 hover:bg-subtle`}>
-        <span className="grid">
-          <span className="text-sm text-muted">Total do orçamento</span>
-          <span className="font-display text-3xl font-bold tracking-tight tabular-nums">{formatMoney(order.totalCents)}</span>
-        </span>
-        <span className="flex items-center gap-1 font-semibold text-link">
-          Ver itens
-          <ChevronRight size={18} aria-hidden />
+    <div className="grid gap-5">
+      <section aria-labelledby="stepTitle" className="grid animate-rise gap-5 rounded-xl bg-surface p-5 shadow-card">
+        <div className="flex items-start gap-4">
+          <span aria-hidden className={`grid size-12 shrink-0 place-items-center rounded-lg ${toneChips[tone]}`}>
+            <StatusIcon size={22} />
+          </span>
+          <div className="grid gap-1">
+            <h2 id="stepTitle" className="font-display text-2xl leading-tight font-extrabold tracking-[-0.03em]">
+              {step.headline}
+            </h2>
+            <p className="text-muted">{step.text(order)}</p>
+          </div>
+        </div>
+        <StageMeter status={order.status} labeled />
+      </section>
+
+      <Link
+        href={quoteHref}
+        style={{ animationDelay: '60ms' }}
+        className="press lift group grid animate-rise gap-4 rounded-xl bg-fg p-5 text-page shadow-card [--kicker-color:color-mix(in_oklab,var(--bg-page)_72%,transparent)]"
+      >
+        <span className="kicker">Total do orçamento</span>
+        <span className="font-display text-[2.75rem] leading-none font-extrabold tracking-[-0.045em] tabular-nums">{formatMoney(order.totalCents)}</span>
+        <span className="flex items-center justify-between gap-3 border-t border-page/15 pt-4 font-bold">
+          {order.items.length ? `Ver itens · ${order.items.length}` : 'Ver itens'}
+          <span className="grid size-10 place-items-center rounded-full bg-page/10 transition-transform group-hover:translate-x-0.5">
+            <ArrowRight size={18} aria-hidden />
+          </span>
         </span>
       </Link>
-      <section className="grid gap-1">
-        <h2 className="text-lg font-semibold">O que você relatou</h2>
-        <p className="whitespace-pre-line text-muted">{order.complaint}</p>
-        <p className="text-sm text-muted tabular-nums">{order.mileageKm.toLocaleString('pt-BR')} km na entrada</p>
+
+      <section aria-labelledby="complaintTitle" style={{ animationDelay: '120ms' }} className="grid animate-rise gap-3 rounded-xl bg-surface p-5 shadow-card">
+        <h2 id="complaintTitle" className="kicker">
+          O que você relatou
+        </h2>
+        <p className="font-display text-lg leading-snug font-bold tracking-[-0.02em] whitespace-pre-line">{order.complaint}</p>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted tabular-nums">
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays size={15} aria-hidden />
+            Entrada em {formatDate(order.createdAt)}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Gauge size={15} aria-hidden />
+            {order.mileageKm.toLocaleString('pt-BR')} km
+          </span>
+        </p>
       </section>
-      <section className="grid gap-3">
-        <h2 className="text-lg font-semibold">O que foi feito</h2>
-        {order.entries.length === 0 && <p className="text-muted">A oficina ainda não registrou serviços.</p>}
-        {order.entries.map((entry, index) => (
-          <article key={index} className={`${panelClasses} grid gap-3 p-4`}>
-            <div>
-              <h3 className="font-semibold">{entry.title}</h3>
-              {entry.description && <p className="whitespace-pre-line text-muted">{entry.description}</p>}
-            </div>
-            {entry.photos.length > 0 && (
-              <ul className="grid grid-cols-2 gap-3">
-                {[...entry.photos].sort((a, b) => b.kind.localeCompare(a.kind)).map((photo) => (
-                  <li key={photo.url + photo.kind} className="grid content-start gap-1">
-                    <span className="text-sm font-medium text-muted">{photoLabels[photo.kind]}</span>
-                    <PhotoFrame url={photo.url} alt={`${photoLabels[photo.kind]}: ${entry.title}`} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </article>
-        ))}
-      </section>
+
+      <Section title="O que foi feito" count={order.entries.length || undefined}>
+        {order.entries.length === 0 ? (
+          <EmptyState icon={Wrench} title="Nada registrado ainda" description="A oficina ainda não registrou serviços. As fotos aparecem aqui." />
+        ) : (
+          <ol className="grid gap-4">
+            {order.entries.map((entry, index) => (
+              <li key={index} className="grid gap-4 rounded-xl bg-surface p-5 shadow-card">
+                <div className="flex items-start gap-3">
+                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-fg font-label text-sm font-bold text-page tabular-nums">
+                    {index + 1}
+                  </span>
+                  <div className="grid min-w-0 gap-1 pt-1">
+                    <h3 className="font-display text-lg leading-tight font-extrabold tracking-[-0.02em]">{entry.title}</h3>
+                    {entry.description && <p className="whitespace-pre-line text-muted">{entry.description}</p>}
+                  </div>
+                </div>
+                {entry.photos.length > 0 && (
+                  <ul className="grid grid-cols-2 gap-3">
+                    {[...entry.photos]
+                      .sort((a, b) => b.kind.localeCompare(a.kind))
+                      .map((photo) => (
+                        <li key={photo.url + photo.kind} className="grid content-start gap-2">
+                          <span className="kicker">{photoLabels[photo.kind]}</span>
+                          <PhotoFrame url={photo.url} alt={`${photoLabels[photo.kind]}: ${entry.title}`} />
+                        </li>
+                      ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </Section>
     </div>
   )
 }

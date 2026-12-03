@@ -1,15 +1,18 @@
 import { expect, test, vi } from 'vitest'
+import { readDatabase } from '@/shared/data/store'
 import { findVehicleByPlate } from '@/shared/data/vehicles'
-import { withTempData } from '@/test/tempData'
-import { isMechanic, matchCustomer } from './verify'
+import { withSampleData } from '@/test/sampleData'
+import { matchCustomer } from './customerSignIn'
+import { isMechanic } from './verify'
 
-withTempData()
+withSampleData()
 
 test('customer matches with a formatted phone and lowercase plate', async () => {
-  const owner = (await findVehicleByPlate('ABC1D23'))!.customerId
-  expect(await matchCustomer('abc-1d23', '+55 (31) 98888-7777')).toBe(owner)
-  expect(await matchCustomer('ABC1D23', '31900000000')).toBeNull()
-  expect(await matchCustomer('nonsense', 'nonsense')).toBeNull()
+  const database = readDatabase()
+  const owner = findVehicleByPlate(database, 'ABC1D23')!.customerId
+  expect(matchCustomer(database, 'abc-1d23', '+55 (31) 98888-7777')).toBe(owner)
+  expect(matchCustomer(database, 'ABC1D23', '31900000000')).toBeNull()
+  expect(matchCustomer(database, 'nonsense', 'nonsense')).toBeNull()
 })
 
 test('mechanic needs both configured credentials', () => {

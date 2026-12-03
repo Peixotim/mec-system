@@ -7,12 +7,13 @@ import { isMechanic } from './verify'
 
 withSampleData()
 
-test('customer matches with a formatted phone and lowercase plate', async () => {
+test('customer matches with a formatted phone and the access code', () => {
   const database = readDatabase()
   const owner = findVehicleByPlate(database, 'ABC1D23')!.customerId
-  expect(matchCustomer(database, 'abc-1d23', '+55 (31) 98888-7777')).toBe(owner)
-  expect(matchCustomer(database, 'ABC1D23', '31900000000')).toBeNull()
-  expect(matchCustomer(database, 'nonsense', 'nonsense')).toBeNull()
+  expect(matchCustomer(database, '+55 (31) 98888-7777', '246810')).toBe(owner)
+  expect(matchCustomer(database, '31988887777', '000000')).toBeNull()
+  expect(matchCustomer(database, '31977776666', '246810')).toBeNull()
+  expect(matchCustomer(database, 'nonsense', '')).toBeNull()
 })
 
 test('mechanic needs both configured credentials', () => {

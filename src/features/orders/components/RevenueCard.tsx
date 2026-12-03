@@ -30,7 +30,7 @@ export function RevenueCard({ stats }: { stats: DashboardStats }) {
         <h2 id="revenueTitle" className="kicker">
           Faturamento do mês
         </h2>
-        <Link href="/ordens?situacao=concluidas" aria-label="Ver ordens concluídas" className="press group -mt-1.5 -mr-1.5 grid size-11 place-items-center rounded-full bg-page/10 hover:bg-page/20">
+        <Link href="/orders?status=finished" aria-label="Ver ordens concluídas" className="press group -mt-1.5 -mr-1.5 grid size-11 place-items-center rounded-full bg-page/10 hover:bg-page/20">
           <ArrowUpRight size={20} aria-hidden className="transition-transform duration-300 group-hover:rotate-45" />
         </Link>
       </div>

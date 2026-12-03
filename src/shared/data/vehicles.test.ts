@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest'
-import { withTempData } from '@/test/tempData'
+import { withSampleData } from '@/test/sampleData'
 import { DomainError } from './errors'
 import type { ServiceOrder } from './model'
+import { readDatabase } from './store'
 import { findVehicleByPlate, saveVehicle, vehicleStatus } from './vehicles'
 
-withTempData()
+withSampleData()
 
 const finished = { status: 'finished' } as ServiceOrder
 const open = { status: 'open' } as ServiceOrder
@@ -16,7 +17,7 @@ test('vehicle status follows its orders', () => {
 })
 
 test('a plate cannot be registered twice', async () => {
-  const existing = await findVehicleByPlate('ABC1D23')
+  const existing = findVehicleByPlate(readDatabase(), 'ABC1D23')
   await expect(
     saveVehicle({ plate: 'ABC1D23', brand: 'Fiat', model: 'Uno', year: 2010, customerId: existing!.customerId }),
   ).rejects.toBeInstanceOf(DomainError)

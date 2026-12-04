@@ -1,12 +1,15 @@
 "use client";
 
-import { notFound, redirect } from "next/navigation";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import { useCustomer, useMe } from "@/shared/auth/session";
+import type { InspectionAnswer } from "@/shared/data/inspectionModel";
+import { progressOf } from "@/shared/data/inspections";
+import type { ClientOrder } from "@/shared/data/model";
+import { redirect } from "next/navigation";
 import { ConfirmForm, InspectionLink } from "@/features/inspection";
 import { ClientOrderView } from "@/features/orders";
 import { ClientQuote } from "@/features/quotes";
-import { useCustomerId } from "@/shared/auth/customerSession";
-import { ownedClientOrder } from "@/shared/data/clientView";
-import { useDatabase } from "@/shared/data/store";
 import { ClientInspectionPage } from "@/app/ClientInspectionPage";
 import { formatOrderNumber } from "@/shared/lib/orderNumber";
 import { NarrowPage } from "@/shared/ui/NarrowPage";
@@ -14,19 +17,22 @@ import { PlateTag } from "@/shared/ui/PlateTag";
 import { NarrowSkeleton } from "@/shared/ui/Skeletons";
 
 export function CustomerOrderScreen({ id, view }: { id: string; view: "order" | "quote" | "inspection" }) {
-  const database = useDatabase();
-  const customerId = useCustomerId();
-  if (!database || customerId === undefined) return <NarrowSkeleton />;
-  if (!customerId) redirect("/customer/login");
-  const order = ownedClientOrder(database, customerId, id);
-  if (!order) notFound();
+  const me = useMe();
+  const customer = useCustomer();
+  const path = customer ? `/me/orders/${encodeURIComponent(id)}` : null;
+  const found = useResource<ClientOrder>(path);
+  const answer = useResource<InspectionAnswer>(path && `${path}/inspection`);
+  if (customer === null) redirect("/customer/login");
+  const waiting = pending(<NarrowSkeleton />, me, found, answer);
+  if (waiting) return waiting;
+  const order = found.data!;
   const car = `${order.vehicle.brand} ${order.vehicle.model}`;
-
-  const { inspection } = order;
+  const { inspection } = answer.data!;
+  const delivered = !!inspection?.delivery?.deliveredAt;
   if (view === "inspection") {
     return (
-      <ClientInspectionPage back={`/customer/orders/${id}`} car={car} order={order}>
-        {inspection && !inspection.acceptance && !inspection.deliveredAt && <ConfirmForm access={{ orderId: id }} revision={inspection.revision} />}
+      <ClientInspectionPage back={`/customer/orders/${id}`} car={car} order={order} inspection={inspection}>
+        {inspection && !inspection.acceptance && !delivered && <ConfirmForm access={{ orderId: id }} revision={inspection.revision} />}
       </ClientInspectionPage>
     );
   }
@@ -45,7 +51,7 @@ export function CustomerOrderScreen({ id, view }: { id: string; view: "order" | 
       {inspection && (
         <InspectionLink
           href={`/customer/orders/${id}/inspection`}
-          progress={{ acceptance: inspection.acceptance, delivered: !!inspection.deliveredAt }}
+          progress={progressOf(inspection)}
           finished={order.status === "finished"}
         />
       )}

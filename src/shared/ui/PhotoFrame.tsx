@@ -6,7 +6,7 @@ import { readPhoto } from '@/shared/data/photos'
 
 const sampleFileName = 'sample'
 
-export function PhotoFrame({ fileName, alt }: { fileName: string; alt: string }) {
+export function PhotoFrame({ fileName, alt, contain }: { fileName: string; alt: string; contain?: boolean }) {
   const [storedUrl, setStoredUrl] = useState<string | null>(null)
   const url = fileName === sampleFileName ? '/samplePhoto.svg' : storedUrl
 
@@ -29,7 +29,7 @@ export function PhotoFrame({ fileName, alt }: { fileName: string; alt: string })
 
   return (
     <a href={url} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-lg bg-subtle">
-      <Image src={url} alt={alt} width={800} height={600} unoptimized className="aspect-4/3 w-full object-cover transition-transform duration-500 ease-(--ease-out) group-hover:scale-[1.03]" />
+      <Image src={url} alt={alt} width={800} height={600} unoptimized className={`aspect-4/3 w-full transition-transform duration-500 ease-(--ease-out) group-hover:scale-[1.03] ${contain ? 'bg-[#f7f8fa] object-contain' : 'object-cover'}`} />
     </a>
   )
 }

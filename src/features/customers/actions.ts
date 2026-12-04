@@ -1,13 +1,13 @@
-import { authorize } from '@/shared/auth/staffSession'
-import { saveCustomer } from '@/shared/data/customers'
-import { customerSchema } from '@/shared/data/schemas'
+import { change } from '@/shared/api/resource'
 import type { ActionState } from '@/shared/lib/actionState'
-import { attempt, parseForm } from '@/shared/lib/attempt'
+import { attempt, fieldsOf } from '@/shared/lib/attempt'
 
 export function saveCustomerAction(id: string | null, _state: ActionState, form: FormData): Promise<ActionState> {
   return attempt(async () => {
-    authorize('customers.write')
-    const saved = await saveCustomer(parseForm(customerSchema, form), id ?? undefined)
+    const saved = await change<{ id: string }>(id ? `/customers/${id}` : '/customers', {
+      method: id ? 'PATCH' : 'POST',
+      body: fieldsOf(form),
+    })
     if (!id) return `/customers/${saved.id}`
   })
 }

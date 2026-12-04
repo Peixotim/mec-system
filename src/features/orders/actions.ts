@@ -14,7 +14,8 @@ export function openOrderAction(vehicleId: string | null, _state: ActionState, f
     const created = vehicleId
       ? await createOrder({ ...order, vehicleId })
       : await createIntake({ order, customer: parseForm(customerSchema, form), vehicle: parseForm(vehicleSchema, form) })
-    return `/orders/${created.id}`
+    // The car is looked over with the customer still at the counter.
+    return `/orders/${created.id}/inspection`
   })
 }
 

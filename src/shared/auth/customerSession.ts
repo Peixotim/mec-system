@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { browserStorage } from '@/shared/lib/storage'
 
 const storageKey = 'workshopCustomer'
 
@@ -7,11 +8,13 @@ function subscribe(listener: () => void) {
   return () => window.removeEventListener('storage', listener)
 }
 
-export const startCustomerSession = (customerId: string) => localStorage.setItem(storageKey, customerId)
+export const startCustomerSession = (customerId: string) => browserStorage.set(storageKey, customerId)
 
-export const endCustomerSession = () => localStorage.removeItem(storageKey)
+export const currentCustomerId = () => browserStorage.get(storageKey)
+
+export const endCustomerSession = () => browserStorage.remove(storageKey)
 
 // Undefined while the server renders: the customer signs in only inside this browser.
 export function useCustomerId(): string | null | undefined {
-  return useSyncExternalStore(subscribe, () => localStorage.getItem(storageKey), () => undefined)
+  return useSyncExternalStore(subscribe, currentCustomerId, () => undefined)
 }

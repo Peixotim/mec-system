@@ -1,11 +1,11 @@
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import type { Customer } from '@/shared/data/model'
+import type { CustomerSummary } from '@/shared/data/model'
 import { formatPhone } from '@/shared/lib/phone'
 import { Avatar } from '@/shared/ui/Avatar'
 import { PlateTag } from '@/shared/ui/PlateTag'
 
-export function CustomerList({ customers }: { customers: (Customer & { plates: string[] })[] }) {
+export function CustomerList({ customers }: { customers: CustomerSummary[] }) {
   return (
     <div className="@container">
       <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">

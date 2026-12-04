@@ -5,6 +5,7 @@ const matrix: Record<Permission, string[]> = {
   'service.write': ['owner', 'mechanic'],
   'status.change': ['owner', 'mechanic', 'attendant'],
   'order.open': ['owner', 'mechanic', 'attendant'],
+  'inspection.write': ['owner', 'mechanic', 'attendant'],
   'customers.write': ['owner', 'attendant'],
   'quote.write': ['owner', 'attendant', 'finance'],
   'cost.view': ['owner', 'finance'],

@@ -1,6 +1,6 @@
 'use client'
 
-import { ClipboardList, LayoutDashboard, LogOut, Plus, ShieldCheck, Users } from 'lucide-react'
+import { ClipboardCheck, ClipboardList, LayoutDashboard, LogOut, Plus, ShieldCheck, Users } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { CSSProperties, ReactNode } from 'react'
@@ -13,6 +13,7 @@ import { buttonClasses } from './buttonClasses'
 const everyone = [
   { href: '/dashboard', label: 'Painel', icon: LayoutDashboard },
   { href: '/orders', label: 'Ordens', icon: ClipboardList },
+  { href: '/inspections', label: 'Vistorias', icon: ClipboardCheck },
   { href: '/customers', label: 'Clientes', icon: Users },
 ]
 const team = { href: '/team', label: 'Equipe', icon: ShieldCheck }

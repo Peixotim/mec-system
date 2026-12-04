@@ -3,6 +3,7 @@
 import { CalendarDays, Gauge, PackagePlus, Receipt, UserRound, Wrench } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { InspectionLink } from "@/features/inspection";
 import { EntryForm, EntryList, QrPanel, StatusControl } from "@/features/orders";
 import { ItemForm, MechanicQuote } from "@/features/quotes";
 import { useCan } from "@/shared/auth/staffSession";
@@ -56,6 +57,11 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <aside className="grid gap-4 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1">
           {!editable && <QrPanel path={`/track/${order.token}`} origin={origin} reachable={reachable} />}
+          <InspectionLink
+            href={`/orders/${order.id}/inspection`}
+            progress={order.inspection ? { acceptance: order.inspection.acceptance, delivered: !!order.inspection.handover } : null}
+            finished={!editable}
+          />
           <div className="print:hidden">
             <StatusControl orderId={order.id} status={order.status} editable={changesStatus} />
           </div>

@@ -11,6 +11,25 @@ async function pngPhoto(page: Page) {
   return { name: 'before.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') }
 }
 
+async function answerAll(page: Page) {
+  const present = page.locator('label', { hasText: /^Tem$/ })
+  await expect(present).toHaveCount(10)
+  for (const answer of await present.all()) await answer.click()
+  await page.locator('label', { hasText: /^1\/2$/ }).click()
+}
+
+async function sign(page: Page, label: string, name: string, submit: string) {
+  await page.getByLabel(label).fill(name)
+  const pad = page.getByRole('img', { name: /Quadro de assinatura/ })
+  await pad.scrollIntoViewIfNeeded()
+  const box = (await pad.boundingBox())!
+  await page.mouse.move(box.x + 20, box.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 150, box.y + 70, { steps: 8 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: submit }).click()
+}
+
 async function signInStaff(page: Page, user: string, password: string) {
   await page.goto('/login')
   await page.getByLabel('Usuário').fill(user)
@@ -34,6 +53,25 @@ test('the shop documents and finishes an order, the client reads it without seei
   await page.getByLabel('O que o cliente relatou').fill('Barulho na suspensão')
   await page.getByLabel('Quilometragem').fill('15000')
   await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click()
+  await page.waitForURL(/\/orders\/[0-9a-f-]{36}\/inspection$/)
+
+  await answerAll(page)
+  await expect(page.getByLabel('Quilometragem na entrada')).toHaveValue('15000')
+  await page.getByLabel('Quilometragem na entrada').fill('15005')
+  await page.getByRole('button', { name: 'Salvar e continuar' }).click()
+  await page.getByRole('button', { name: 'Capô' }).click()
+  await page.getByRole('dialog').getByText('Amassado', { exact: true }).click()
+  await page.getByRole('button', { name: 'Anotar avaria' }).click()
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(await pngPhoto(page))
+  await expect(page.getByRole('dialog').getByRole('img', { name: 'Amassado' })).toBeVisible()
+  await page.getByRole('button', { name: 'Fechar' }).click()
+  await expect(page.getByRole('button', { name: 'Capô 1 avaria' })).toBeVisible()
+  await page.getByRole('link', { name: 'Continuar' }).click()
+  await expect(page.getByRole('heading', { name: 'Fotos' })).toBeVisible()
+  await page.getByRole('link', { name: 'Continuar' }).click()
+  await sign(page, 'Nome de quem assina', 'Assinante Balcao', 'Registrar aceite')
+  await expect(page.getByRole('heading', { name: 'Aceite da entrada' })).toBeVisible()
+  await page.getByRole('link', { name: /^OS / }).click()
   await page.waitForURL(/\/orders\/[0-9a-f-]{36}$/)
 
   await page.getByRole('button', { name: 'Registrar serviço' }).click()
@@ -60,6 +98,16 @@ test('the shop documents and finishes an order, the client reads it without seei
   await page.getByRole('dialog').getByRole('button', { name: 'Finalizar' }).click()
   const link = await page.getByLabel('Link do cliente').inputValue()
 
+  await page.getByRole('link', { name: /Vistoria do carro/ }).click()
+  await answerAll(page)
+  await page.getByRole('group', { name: /^Macaco/ }).getByText('Não tem', { exact: true }).click()
+  await page.getByLabel('Quilometragem na saída').fill('15010')
+  await page.getByRole('button', { name: 'Salvar e continuar' }).click()
+  await page.getByRole('link', { name: 'Continuar' }).click()
+  await expect(page.getByText('Macaco: chegou com o carro e não está na saída.')).toBeVisible()
+  await sign(page, 'Nome de quem recebe', 'Recebedor Teste', 'Entregar o carro')
+  await expect(page.getByRole('heading', { name: 'Entrega do carro' })).toBeVisible()
+
   // Demo data lives in this browser, so the client is the same browser after the staff signs out.
   await page.getByRole('button', { name: 'Sair' }).click()
   await page.waitForURL('**/login')
@@ -70,6 +118,9 @@ test('the shop documents and finishes an order, the client reads it without seei
   await client.getByRole('link', { name: /Ver itens/ }).click()
   await expect(client.getByText('Bieleta', { exact: true })).toBeVisible()
   expect(await client.content()).not.toMatch(/97,31|9731|unitCost/)
+  await client.goto(`${new URL(link).pathname}/inspection`)
+  await expect(client.getByText('Capô: amassado')).toBeVisible()
+  expect(await client.content()).not.toMatch(/Assinante|Recebedor/)
 
   await client.goto('/dashboard')
   await expect(client).toHaveURL(/\/login$/)

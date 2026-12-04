@@ -14,6 +14,7 @@ const order = (status: ClientOrder['status'], finishedAt: string | null = null) 
     vehicle: { plate: 'TST1E23', brand: 'Fiat', model: 'Pulse', year: 2024 },
     entries: [],
     items: [],
+    inspection: null,
     totalCents: 18000,
   }) as ClientOrder
 

@@ -1,7 +1,6 @@
 import { ArrowRight, CalendarDays, Gauge, Wrench } from 'lucide-react'
 import Link from 'next/link'
-import type { OrderStatus } from '@/shared/data/model'
-import type { ClientOrder } from '@/shared/data/clientView'
+import type { ClientOrder, OrderStatus } from '@/shared/data/model'
 import { formatDate } from '@/shared/lib/date'
 import { formatMoney } from '@/shared/lib/money'
 import { toneChips } from '@/shared/ui/Badge'
@@ -96,9 +95,9 @@ export function ClientOrderView({ order, quoteHref }: { order: ClientOrder; quot
                     {[...entry.photos]
                       .sort((a, b) => b.kind.localeCompare(a.kind))
                       .map((photo) => (
-                        <li key={photo.fileName + photo.kind} className="grid content-start gap-2">
+                        <li key={photo.id} className="grid content-start gap-2">
                           <span className="kicker">{photoLabels[photo.kind]}</span>
-                          <PhotoFrame fileName={photo.fileName} alt={`${photoLabels[photo.kind]}: ${entry.title}`} />
+                          <PhotoFrame src={photo.url} alt={`${photoLabels[photo.kind]}: ${entry.title}`} />
                         </li>
                       ))}
                   </ul>

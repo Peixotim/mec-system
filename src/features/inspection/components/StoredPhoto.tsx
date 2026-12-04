@@ -3,10 +3,10 @@ import type { ActionState } from '@/shared/lib/actionState'
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog'
 import { PhotoFrame } from '@/shared/ui/PhotoFrame'
 
-export function StoredPhoto({ fileName, alt, remove }: { fileName: string; alt: string; remove: () => Promise<ActionState> }) {
+export function StoredPhoto({ src, alt, remove }: { src: string; alt: string; remove: () => Promise<ActionState> }) {
   return (
     <div className="relative">
-      <PhotoFrame fileName={fileName} alt={alt} />
+      <PhotoFrame src={src} alt={alt} />
       <ConfirmDialog
         trigger={<X size={18} aria-hidden />}
         triggerLabel={`Remover foto: ${alt}`}

@@ -1,4 +1,5 @@
 import type { Role } from '@/shared/auth/permissions'
+import type { Inspection } from './inspectionModel'
 
 export type Staff = {
   id: string
@@ -51,6 +52,7 @@ export type ServiceOrder = {
   items: QuoteItem[]
   createdAt: string
   finishedAt: string | null
+  inspection?: Inspection
 }
 
 export type Database = {

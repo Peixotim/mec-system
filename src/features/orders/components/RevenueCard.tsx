@@ -1,9 +1,9 @@
 import { ArrowUpRight, TrendingDown, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
+import type { Dashboard } from '@/shared/data/model'
 import { formatMoney } from '@/shared/lib/money'
 import { CountUp } from '@/shared/ui/CountUp'
 import { Sparkline } from '@/shared/ui/Sparkline'
-import type { DashboardStats } from '../stats'
 
 const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' })
 
@@ -18,9 +18,9 @@ function Change({ change }: { change: number }) {
   )
 }
 
-export function RevenueCard({ stats }: { stats: DashboardStats }) {
-  const { month, revenueChange, recentTotalsCents } = stats
+type Props = { month: NonNullable<Dashboard['month']>; change: number | null; recentTotalsCents: number[] }
 
+export function RevenueCard({ month, change, recentTotalsCents }: Props) {
   return (
     <section
       aria-labelledby="revenueTitle"
@@ -39,16 +39,18 @@ export function RevenueCard({ stats }: { stats: DashboardStats }) {
           <CountUp value={month.revenueCents} kind="money" />
         </p>
         <p className="flex flex-wrap items-center gap-2 text-sm text-page/75">
-          {revenueChange !== null && <Change change={revenueChange} />}
+          {change !== null && <Change change={change} />}
           {month.finished} {month.finished === 1 ? 'ordem concluída' : 'ordens concluídas'}
         </p>
       </div>
       <Sparkline values={recentTotalsCents} />
       <dl className="grid grid-cols-2 gap-4 border-t border-page/15 pt-4 tabular-nums">
-        <div className="grid gap-1">
-          <dt className="kicker">Sua margem</dt>
-          <dd className="font-display text-xl font-extrabold tracking-[-0.03em]">{formatMoney(month.marginCents)}</dd>
-        </div>
+        {month.marginCents !== undefined && (
+          <div className="grid gap-1">
+            <dt className="kicker">Sua margem</dt>
+            <dd className="font-display text-xl font-extrabold tracking-[-0.03em]">{formatMoney(month.marginCents)}</dd>
+          </div>
+        )}
         <div className="grid gap-1">
           <dt className="kicker">Ticket médio</dt>
           <dd className="font-display text-xl font-extrabold tracking-[-0.03em]">{month.ticketCents === null ? '—' : formatMoney(month.ticketCents)}</dd>

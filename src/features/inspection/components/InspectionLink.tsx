@@ -1,8 +1,9 @@
 import { ArrowRight, ClipboardCheck } from 'lucide-react'
 import Link from 'next/link'
-import { inspectionStage, inspectionStageLabels, type InspectionProgress } from '@/shared/data/inspections'
+import { inspectionStage, inspectionStageLabels } from '@/shared/data/inspections'
+import type { InspectionProgress } from '@/shared/data/model'
 
-export function InspectionLink({ href, progress, finished }: { href: string; progress: InspectionProgress; finished: boolean }) {
+export function InspectionLink({ href, progress, finished }: { href: string; progress: InspectionProgress | null; finished: boolean }) {
   return (
     <Link href={href} className="press lift group flex min-h-16 items-center gap-3 rounded-xl bg-surface px-5 py-3 shadow-card print:hidden">
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-soft text-onsoft">

@@ -2,9 +2,10 @@
 
 import { Plus, SearchX, UserPlus, Users } from "lucide-react";
 import { CustomerForm, CustomerList } from "@/features/customers";
-import { useCan } from "@/shared/auth/staffSession";
-import { listCustomers } from "@/shared/data/customers";
-import { useDatabase } from "@/shared/data/store";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import { useCan } from "@/shared/auth/session";
+import type { CustomerSummary } from "@/shared/data/model";
 import { buttonClasses } from "@/shared/ui/buttonClasses";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { Modal } from "@/shared/ui/Modal";
@@ -13,11 +14,11 @@ import { SearchForm } from "@/shared/ui/SearchForm";
 import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
 
 export function CustomersScreen({ search }: { search: string }) {
-  const database = useDatabase();
+  const found = useResource<CustomerSummary[]>(`/customers?${new URLSearchParams({ search })}`);
   const writes = useCan("customers.write");
-  if (!database) return <WorkshopSkeleton />;
-  const customers = listCustomers(database, search);
-  const { vehicles } = database;
+  const waiting = pending(<WorkshopSkeleton />, found);
+  if (waiting) return waiting;
+  const customers = found.data!;
 
   return (
     <>
@@ -45,12 +46,7 @@ export function CustomersScreen({ search }: { search: string }) {
       />
       <SearchForm action="/customers" label="Nome, celular ou placa" defaultValue={search} />
       {customers.length ? (
-        <CustomerList
-          customers={customers.map((customer) => ({
-            ...customer,
-            plates: vehicles.filter((vehicle) => vehicle.customerId === customer.id).map((vehicle) => vehicle.plate),
-          }))}
-        />
+        <CustomerList customers={customers} />
       ) : (
         <EmptyState icon={search ? SearchX : Users} title="Nenhum cliente encontrado" description="Busque por outro termo ou cadastre um cliente novo." />
       )}

@@ -1,19 +1,11 @@
-import { authorize } from '@/shared/auth/staffSession'
-import { addItem, removeItem } from '@/shared/data/orders'
-import { itemSchema } from '@/shared/data/schemas'
+import { change } from '@/shared/api/resource'
 import type { ActionState } from '@/shared/lib/actionState'
-import { attempt, parseForm } from '@/shared/lib/attempt'
+import { attempt, fieldsOf } from '@/shared/lib/attempt'
 
 export function addItemAction(orderId: string, _state: ActionState, form: FormData): Promise<ActionState> {
-  return attempt(() => {
-    authorize('quote.write')
-    return addItem(orderId, parseForm(itemSchema, form))
-  })
+  return attempt(() => change(`/orders/${orderId}/items`, { method: 'POST', body: fieldsOf(form) }))
 }
 
 export function removeItemAction(orderId: string, itemId: string): Promise<ActionState> {
-  return attempt(() => {
-    authorize('quote.write')
-    return removeItem(orderId, itemId)
-  })
+  return attempt(() => change(`/orders/${orderId}/items/${itemId}`, { method: 'DELETE' }))
 }

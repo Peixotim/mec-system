@@ -2,13 +2,12 @@
 
 import { CarFront, KeyRound, Pencil, Phone, Plus } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CustomerForm } from "@/features/customers";
 import { VehicleList } from "@/features/vehicles";
-import { useCan } from "@/shared/auth/staffSession";
-import { getCustomer } from "@/shared/data/customers";
-import { useDatabase } from "@/shared/data/store";
-import { listVehicles, vehicleStatus } from "@/shared/data/vehicles";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import { useCan } from "@/shared/auth/session";
+import type { CustomerDetail } from "@/shared/data/model";
 import { shopTimeZone } from "@/shared/lib/date";
 import { formatPhone } from "@/shared/lib/phone";
 import { buttonClasses } from "@/shared/ui/buttonClasses";
@@ -21,14 +20,12 @@ import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
 const since = new Intl.DateTimeFormat("pt-BR", { timeZone: shopTimeZone, month: "long", year: "numeric" });
 
 export function CustomerScreen({ id }: { id: string }) {
-  const database = useDatabase();
+  const detail = useResource<CustomerDetail>(`/customers/${encodeURIComponent(id)}`);
   const writes = useCan("customers.write");
-  const seesAccess = useCan("order.open");
-  if (!database) return <WorkshopSkeleton />;
-  const customer = getCustomer(database, id);
-  if (!customer) notFound();
-  const vehicles = listVehicles(database, customer.id);
-  const { orders } = database;
+  const waiting = pending(<WorkshopSkeleton />, detail);
+  if (waiting) return waiting;
+  const customer = detail.data!;
+  const { vehicles } = customer;
   const addVehicle = writes && (
     <Link href={`/vehicles/new?customer=${customer.id}`} className={buttonClasses("secondary")}>
       <Plus size={18} aria-hidden />
@@ -49,7 +46,7 @@ export function CustomerScreen({ id }: { id: string }) {
           </a>
         }
       />
-      {seesAccess && (
+      {customer.accessCode && (
         <section aria-labelledby="accessTitle" className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-fg p-5 text-page shadow-card [--kicker-color:color-mix(in_oklab,var(--bg-page)_72%,transparent)]">
           <div className="grid gap-1">
             <h2 id="accessTitle" className="kicker inline-flex items-center gap-2">
@@ -63,12 +60,7 @@ export function CustomerScreen({ id }: { id: string }) {
       )}
       <Section title="Veículos" count={vehicles.length} action={addVehicle}>
         {vehicles.length ? (
-          <VehicleList
-            vehicles={vehicles.map((vehicle) => ({
-              ...vehicle,
-              status: vehicleStatus(orders.filter((order) => order.vehicleId === vehicle.id)),
-            }))}
-          />
+          <VehicleList vehicles={vehicles} />
         ) : (
           <EmptyState icon={CarFront} title="Nenhum veículo" description="Adicione o carro deste cliente para abrir uma ordem." />
         )}

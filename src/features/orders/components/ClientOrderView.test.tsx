@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import type { ClientOrder } from '@/shared/data/clientView'
+import type { ClientOrder } from '@/shared/data/model'
 import { ClientOrderView } from './ClientOrderView'
 
 const order = (status: ClientOrder['status'], finishedAt: string | null = null) =>
@@ -14,7 +14,6 @@ const order = (status: ClientOrder['status'], finishedAt: string | null = null) 
     vehicle: { plate: 'TST1E23', brand: 'Fiat', model: 'Pulse', year: 2024 },
     entries: [],
     items: [],
-    inspection: null,
     totalCents: 18000,
   }) as ClientOrder
 

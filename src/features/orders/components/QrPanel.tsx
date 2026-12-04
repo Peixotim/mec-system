@@ -24,7 +24,7 @@ export function QrPanel({ path, origin, reachable }: { path: string; origin: str
         <h2 id="qrTitle" className="font-display text-xl font-extrabold tracking-[-0.03em]">
           Pronto para o cliente<span className="text-action">.</span>
         </h2>
-        <p className="text-sm text-muted">Demonstração: o link abre só neste navegador.</p>
+        <p className="text-sm text-muted">O cliente abre pelo QR ou pelo link, em qualquer aparelho.</p>
       </div>
       <div role="img" aria-label="QR code que abre esta ordem" className="w-52 overflow-hidden rounded-lg shadow-card" dangerouslySetInnerHTML={{ __html: svg }} />
       {!reachable && (

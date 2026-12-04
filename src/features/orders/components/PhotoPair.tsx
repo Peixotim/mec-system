@@ -20,7 +20,7 @@ export function PhotoPair({ orderId, entry, editable }: { orderId: string; entry
             <p className="kicker">{title}</p>
             {photos.map((photo) => (
               <div key={photo.id} className="relative">
-                <PhotoFrame fileName={photo.fileName} alt={`${title}: ${entry.title}`} />
+                <PhotoFrame src={photo.url} alt={`${title}: ${entry.title}`} />
                 {editable && (
                   <ConfirmDialog
                     trigger={<X size={18} aria-hidden />}

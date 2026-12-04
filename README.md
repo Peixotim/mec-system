@@ -1,12 +1,12 @@
 # Sistema da oficina
 
-Protótipo navegável: a oficina cadastra clientes e veículos, abre ordens de serviço, documenta o trabalho com fotos, monta o orçamento e finaliza. O cliente vê o resultado por QR code ou entrando com celular e código de acesso de 6 números.
+Site da oficina: cadastra clientes e veículos, abre ordens de serviço, documenta o trabalho com fotos, confere o carro na entrada e na entrega, monta o orçamento e finaliza. O cliente vê o resultado por QR code ou entrando com celular e código de acesso de 6 números.
 
-Especificação completa: `docs/superpowers/specs/2026-12-03-prototipo-oficina-design.md`.
+Os dados ficam na API (repositório `mec-system-back`, NestJS). Integração descrita em `docs/superpowers/specs/2026-12-04-api-integration-design.md`.
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, zod, lucide-react, qrcode, Vitest, Playwright, pnpm.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, lucide-react, qrcode, Vitest, Playwright, pnpm.
 
 ## Arquitetura
 
@@ -17,7 +17,7 @@ src/
   shared/       ui, theme, auth, data, lib
 ```
 
-Modo demonstração: os dados ficam no navegador de cada visitante (`localStorage`, fotos em `IndexedDB`), começando com um exemplo. Logins, permissões e leitura dos dados acontecem no navegador. `shared/data` é o único código que sabe onde os dados moram; o back em NestJS substitui essa camada.
+O navegador só fala com o próprio site: `src/proxy.ts` repassa `/api` para a API, e os cookies de sessão ficam no domínio do site. `shared/api` faz as chamadas, renova a sessão e recarrega os dados depois de cada mudança. Quem valida formulário, permissão e sessão é a API; as telas só escondem o que o papel não pode.
 
 ## Design
 
@@ -45,9 +45,7 @@ Sistema da oficina Nippon Drive, com as cores do logo. Visual inspirado no Komad
 | Faturamento | sim | não | não | sim |
 | Equipe (logins) | sim | não | não | não |
 
-A matriz fica em `src/shared/auth/permissions.ts`. As telas escondem o que o papel não pode, e as ações conferem de novo antes de gravar.
-
-Acessos de exemplo, todos com a senha `nippon123`: `dono`, `mecanico`, `atendente`, `financeiro`.
+A matriz que vale é a da API. A cópia em `src/shared/auth/permissions.ts` só decide o que as telas mostram.
 
 ## Rotas
 
@@ -73,35 +71,31 @@ Os endereços antigos (`/entrar`, `/cliente/entrar`, `/painel`, `/os/...`) redir
 
 ## Desenvolvimento
 
+Com a API rodando em `http://localhost:3333` (passos no README do `mec-system-back`):
+
 ```bash
 pnpm install
 pnpm dev
 pnpm lint && pnpm typecheck && pnpm test
-pnpm exec playwright install chromium   # uma vez
-pnpm e2e
 ```
 
-## Demonstração para o mecânico
+### Teste de ponta a ponta
 
-1. Notebook e celulares na mesma rede Wi-Fi.
-2. `pnpm demo` faz o build e sobe na porta 3000.
-3. Descubra o IP do notebook com `ipconfig` (linha "Endereço IPv4").
-4. Se o celular não abrir, libere o Node.js no Firewall do Windows para redes privadas.
-5. Abra `http://IP:3000` no celular. Não use `localhost`: o QR code aponta para o endereço que está aberto.
-6. Entre com `dono` e a senha `nippon123`. Em "Equipe", crie o acesso de cada pessoa e troque as senhas.
-7. Roteiro: Nova ordem com a placa do carro dele, registrar um serviço com foto de antes e depois, lançar o orçamento, finalizar e abrir "Ver como o cliente".
-8. Entrada do cliente com dados de exemplo: celular `31988887777`, código `246810`.
+Precisa de uma API local com um banco só para testes, `APP_ORIGINS=http://localhost:3117` e um dono criado por `pnpm owner:create` com o usuário `dono`.
 
-Para zerar e voltar aos dados de exemplo, use "Restaurar exemplo" no fim do painel.
+```bash
+pnpm exec playwright install chromium   # uma vez
+E2E_OWNER_PASSWORD=<senha do dono> pnpm e2e
+```
 
 ## Publicar na Vercel
 
-Importe o repositório na Vercel (Next.js). Nenhuma variável é obrigatória: o endereço absoluto dos links vem do domínio de produção da Vercel. Com domínio próprio, cadastre `NEXT_PUBLIC_SITE_URL` (ex.: `https://www.exemplo.com.br`) e publique de novo.
+Publique a API antes. Variáveis do site:
 
-## Limites do protótipo
+| Variável | Valor |
+|---|---|
+| `API_URL` | Endereço da API, sem `/api` (ex.: `https://api.exemplo.com.br`). Sem ela, o site abre, mas nenhum dado carrega. |
+| `PROXY_SECRET` | O mesmo segredo da API. Com ele, o site informa o endereço do visitante e o limite de tentativas de login vale por pessoa. |
+| `NEXT_PUBLIC_SITE_URL` | Só com domínio próprio, para os links absolutos. |
 
-- Dados só no navegador: o QR code e a área do cliente funcionam apenas no navegador onde a ordem foi criada.
-- Logins da equipe e papéis são conferidos no navegador, e cada aparelho tem a sua própria equipe. Não é segurança real: quem abre as ferramentas do navegador alcança os dados, e a senha de exemplo é pública. No sistema real, login, papéis e limite de tentativas ficam no servidor.
-- Acesso do cliente por celular e código é conferido no navegador. No sistema real, conferir no servidor, com limite de tentativas e código guardado com hash.
-- O custo interno fica no navegador de quem usa a demonstração, mesmo para papéis que não o veem na tela. Com back-end real, ele não sai do servidor.
-- Quem tem o link do QR code vê aquela ordem, sem custos e sem telefone.
+Na API, `APP_ORIGINS` precisa listar o endereço do site. O endereço do visitante vem do cabeçalho `x-real-ip`, que a Vercel preenche; em outra hospedagem, garanta que o proxy da frente sobrescreve esse cabeçalho.

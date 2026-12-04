@@ -1,16 +1,13 @@
-import { authorize } from '@/shared/auth/staffSession'
-import { staffSchema } from '@/shared/data/schemas'
-import { removeStaff, saveStaff } from '@/shared/data/staff'
+import { change } from '@/shared/api/resource'
 import type { ActionState } from '@/shared/lib/actionState'
-import { attempt, parseForm } from '@/shared/lib/attempt'
+import { attempt, fieldsOf } from '@/shared/lib/attempt'
 
 export function saveStaffAction(id: string | null, _state: ActionState, form: FormData): Promise<ActionState> {
-  return attempt(() => {
-    authorize('team.manage')
-    return saveStaff(parseForm(staffSchema, form), id ?? undefined)
+  return attempt(async () => {
+    await change(id ? `/staff/${id}` : '/staff', { method: id ? 'PATCH' : 'POST', body: fieldsOf(form) })
   })
 }
 
 export function removeStaffAction(id: string): Promise<ActionState> {
-  return attempt(() => removeStaff(id, authorize('team.manage').id))
+  return attempt(() => change(`/staff/${id}`, { method: 'DELETE' }))
 }

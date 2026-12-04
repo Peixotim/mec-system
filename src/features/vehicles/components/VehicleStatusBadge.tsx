@@ -1,5 +1,5 @@
 import { CheckCircle2, CircleDashed, Wrench, type LucideIcon } from 'lucide-react'
-import type { VehicleStatus } from '@/shared/data/vehicles'
+import type { VehicleStatus } from '@/shared/data/model'
 import { Badge, type Tone } from '@/shared/ui/Badge'
 
 const statuses: Record<VehicleStatus, { label: string; tone: Tone; icon: LucideIcon }> = {

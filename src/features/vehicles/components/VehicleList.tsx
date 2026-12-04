@@ -1,11 +1,10 @@
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import type { Vehicle } from '@/shared/data/model'
-import type { VehicleStatus } from '@/shared/data/vehicles'
+import type { VehicleWithStatus } from '@/shared/data/model'
 import { PlateTag } from '@/shared/ui/PlateTag'
 import { VehicleStatusBadge } from './VehicleStatusBadge'
 
-export function VehicleList({ vehicles }: { vehicles: (Vehicle & { status: VehicleStatus })[] }) {
+export function VehicleList({ vehicles }: { vehicles: VehicleWithStatus[] }) {
   return (
     <div className="@container">
       <ul className="grid gap-3 @xl:grid-cols-2">

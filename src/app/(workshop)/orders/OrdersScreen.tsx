@@ -1,9 +1,9 @@
 "use client";
 
 import { ClipboardList, SearchX } from "lucide-react";
-import type { OrderStatus } from "@/shared/data/model";
-import { useDatabase } from "@/shared/data/store";
-import { listOrderSummaries } from "@/shared/data/summaries";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import type { OrderStatus, OrderSummary } from "@/shared/data/model";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { FilterPills } from "@/shared/ui/FilterPills";
 import { OrderList } from "@/shared/ui/OrderList";
@@ -22,12 +22,13 @@ const filters: { label: string; status?: OrderStatus }[] = [
 ];
 
 export function OrdersScreen({ search, status, view }: { search: string; status: string; view: ViewMode }) {
-  const database = useDatabase();
-  if (!database) return <WorkshopSkeleton />;
+  const orders = useResource<OrderSummary[]>(`/orders?${new URLSearchParams({ search })}`);
+  const waiting = pending(<WorkshopSkeleton />, orders);
+  if (waiting) return waiting;
   const current = filters.find((filter) => filter.status === status) ?? filters[0];
-  const all = listOrderSummaries(database, { search });
-  const countOf = (status?: OrderStatus) => (status ? all.filter((summary) => summary.order.status === status).length : all.length);
-  const shown = current.status ? all.filter((summary) => summary.order.status === current.status) : all;
+  const all = orders.data!;
+  const countOf = (status?: OrderStatus) => (status ? all.filter((summary) => summary.status === status).length : all.length);
+  const shown = current.status ? all.filter((summary) => summary.status === current.status) : all;
   const hrefFor = (filterStatus: OrderStatus | undefined, mode: ViewMode) => {
     const query = new URLSearchParams({ ...(filterStatus && { status: filterStatus }), ...(search && { search }), ...(mode === "list" && { view: mode }) }).toString();
     return query ? `/orders?${query}` : "/orders";

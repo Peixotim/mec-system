@@ -1,16 +1,15 @@
 import { ChevronRight, Hourglass } from 'lucide-react'
 import Link from 'next/link'
-import type { OrderStatus } from '@/shared/data/model'
+import type { Dashboard, OrderStatus } from '@/shared/data/model'
 import { relativeDay } from '@/shared/lib/date'
 import { toneFills, toneStrokes } from '@/shared/ui/Badge'
 import { CountUp } from '@/shared/ui/CountUp'
 import { orderStatuses } from '@/shared/ui/orderStatus'
 import { Ring } from '@/shared/ui/Ring'
-import type { DashboardStats } from '../stats'
 
 const stages: Exclude<OrderStatus, 'finished'>[] = ['open', 'awaitingApproval', 'inProgress']
 
-export function YardCard({ stats, now }: { stats: DashboardStats; now: Date }) {
+export function YardCard({ stats, now }: { stats: Dashboard; now: Date }) {
   const { yard, oldestAwaitingAt } = stats
 
   return (

@@ -1,12 +1,12 @@
 import { Trash2, Wrench } from 'lucide-react'
-import type { ServiceOrder } from '@/shared/data/model'
+import type { OrderDetail } from '@/shared/data/model'
 import { formatDate } from '@/shared/lib/date'
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { removeEntryAction } from '../actions'
 import { PhotoPair } from './PhotoPair'
 
-export function EntryList({ order, editable }: { order: ServiceOrder; editable: boolean }) {
+export function EntryList({ order, editable }: { order: OrderDetail; editable: boolean }) {
   if (!order.entries.length) {
     return <EmptyState icon={Wrench} title="Nenhum serviço registrado" description="Registre o que foi feito e anexe fotos de antes e depois." />
   }

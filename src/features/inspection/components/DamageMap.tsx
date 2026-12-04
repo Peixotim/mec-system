@@ -97,9 +97,9 @@ function PartDamages({ orderId, inspection, stage, part }: MapProps & { part: Ca
                   <div className="grid grid-cols-2 gap-2">
                     {photos.map((photo) =>
                       open ? (
-                        <StoredPhoto key={photo.id} fileName={photo.fileName} alt={kind} remove={() => removeInspectionPhotoAction(orderId, photo.id)} />
+                        <StoredPhoto key={photo.id} src={photo.url} alt={kind} remove={() => removeInspectionPhotoAction(orderId, photo.id)} />
                       ) : (
-                        <PhotoFrame key={photo.id} fileName={photo.fileName} alt={kind} />
+                        <PhotoFrame key={photo.id} src={photo.url} alt={kind} />
                       ),
                     )}
                   </div>

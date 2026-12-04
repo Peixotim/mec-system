@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import type { ClientOrder } from '@/shared/data/clientView'
+import type { ClientOrder } from '@/shared/data/model'
 import { ClientQuote } from './ClientQuote'
 
 test('client quote shows the total and never mentions cost or margin', () => {

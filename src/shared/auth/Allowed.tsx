@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import type { Permission } from './permissions'
-import { useCan, useStaff } from './staffSession'
+import { useCan, useStaff } from './session'
 
 export function Allowed({ permission, children }: { permission: Permission; children: ReactNode }) {
   const staff = useStaff()

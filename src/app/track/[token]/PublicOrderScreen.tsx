@@ -1,11 +1,13 @@
 "use client";
 
-import { notFound } from "next/navigation";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import type { InspectionAnswer } from "@/shared/data/inspectionModel";
+import { progressOf } from "@/shared/data/inspections";
+import type { ClientOrder } from "@/shared/data/model";
 import { ConfirmForm, InspectionLink } from "@/features/inspection";
 import { ClientOrderView } from "@/features/orders";
 import { ClientQuote } from "@/features/quotes";
-import { clientOrderByToken } from "@/shared/data/clientView";
-import { useDatabase } from "@/shared/data/store";
 import { ClientInspectionPage } from "@/app/ClientInspectionPage";
 import { formatOrderNumber } from "@/shared/lib/orderNumber";
 import { NarrowPage } from "@/shared/ui/NarrowPage";
@@ -13,17 +15,19 @@ import { PlateTag } from "@/shared/ui/PlateTag";
 import { NarrowSkeleton } from "@/shared/ui/Skeletons";
 
 export function PublicOrderScreen({ token, view }: { token: string; view: "order" | "quote" | "inspection" }) {
-  const database = useDatabase();
-  if (!database) return <NarrowSkeleton />;
-  const order = clientOrderByToken(database, token);
-  if (!order) notFound();
+  const path = `/track/${encodeURIComponent(token)}`;
+  const found = useResource<ClientOrder>(path);
+  const answer = useResource<InspectionAnswer>(`${path}/inspection`);
+  const waiting = pending(<NarrowSkeleton />, found, answer);
+  if (waiting) return waiting;
+  const order = found.data!;
   const car = `${order.vehicle.brand} ${order.vehicle.model}`;
-
-  const { inspection } = order;
+  const { inspection } = answer.data!;
+  const delivered = !!inspection?.delivery?.deliveredAt;
   if (view === "inspection") {
     return (
-      <ClientInspectionPage back={`/track/${token}`} car={car} order={order}>
-        {inspection && !inspection.acceptance && !inspection.deliveredAt && <ConfirmForm access={{ token }} revision={inspection.revision} />}
+      <ClientInspectionPage back={`/track/${token}`} car={car} order={order} inspection={inspection}>
+        {inspection && !inspection.acceptance && !delivered && <ConfirmForm access={{ token }} revision={inspection.revision} />}
       </ClientInspectionPage>
     );
   }
@@ -41,7 +45,7 @@ export function PublicOrderScreen({ token, view }: { token: string; view: "order
       {inspection && (
         <InspectionLink
           href={`/track/${token}/inspection`}
-          progress={{ acceptance: inspection.acceptance, delivered: !!inspection.deliveredAt }}
+          progress={progressOf(inspection)}
           finished={order.status === "finished"}
         />
       )}

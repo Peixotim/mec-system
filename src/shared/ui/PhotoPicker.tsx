@@ -21,7 +21,7 @@ export function PhotoPicker({ label, tall, send }: PhotoPickerProps) {
       if (!photo) return setError('Não foi possível ler esta foto. Envie em JPG ou PNG.')
       const form = new FormData()
       form.set('photo', photo)
-      const result = await send(form).catch(() => ({ error: 'Não foi possível salvar a foto neste navegador.' }))
+      const result = await send(form).catch(() => ({ error: 'Não foi possível enviar a foto. Tente de novo.' }))
       setError(result.error)
     })
   }

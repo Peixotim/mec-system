@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ArrivalSummary, ChecklistForm, DamageMap, DeliveryForm, DeliverySignForm, Differences, IntakeSignForm, StepNav, ViewPhotos } from "@/features/inspection";
 import { PrintButton } from "@/features/orders";
-import { useCan } from "@/shared/auth/staffSession";
-import { toClientInspection } from "@/shared/data/inspections";
-import { getOrder } from "@/shared/data/orders";
-import { useDatabase } from "@/shared/data/store";
-import { getVehicle } from "@/shared/data/vehicles";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import { useCan } from "@/shared/auth/session";
+import type { InspectionAnswer } from "@/shared/data/inspectionModel";
+import { inspectionReport } from "@/shared/data/inspections";
+import type { OrderDetail } from "@/shared/data/model";
 import { formatDate } from "@/shared/lib/date";
 import { formatOrderNumber } from "@/shared/lib/orderNumber";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -47,7 +47,7 @@ function Signed({ title, detail, signature }: { title: string; detail: string; s
       <p>{detail}</p>
       {signature && (
         <div className="w-full max-w-sm">
-          <PhotoFrame fileName={signature} alt={`Assinatura. ${detail}`} contain />
+          <PhotoFrame src={signature} alt={`Assinatura. ${detail}`} contain />
         </div>
       )}
     </section>
@@ -55,19 +55,22 @@ function Signed({ title, detail, signature }: { title: string; detail: string; s
 }
 
 export function InspectionScreen({ id, step }: { id: string; step: number }) {
-  const database = useDatabase();
+  const path = `/orders/${encodeURIComponent(id)}`;
+  const detail = useResource<OrderDetail>(path);
+  const answer = useResource<InspectionAnswer>(`${path}/inspection`);
   const writes = useCan("inspection.write");
-  if (!database) return <WorkshopSkeleton />;
-  const order = getOrder(database, id);
-  if (!order) notFound();
-  const vehicle = getVehicle(database, order.vehicleId)!;
-  const { inspection } = order;
+  const waiting = pending(<WorkshopSkeleton />, detail, answer);
+  if (waiting) return waiting;
+  const order = detail.data!;
+  const { vehicle } = order;
+  const { inspection } = answer.data!;
   const finished = order.status === "finished";
-  const editsArrival = writes && !finished && !inspection?.acceptance;
-  const editsDeparture = writes && finished && !!inspection && !inspection.handover;
-  const view = inspection && toClientInspection(inspection);
   const acceptance = inspection?.acceptance;
-  const handover = inspection?.handover;
+  const handover = inspection?.delivery?.deliveredAt ? inspection.delivery : null;
+  const editsArrival = writes && !finished && !acceptance;
+  const editsDeparture = writes && finished && !!inspection && !handover;
+  const view = inspection && inspectionReport(inspection);
+  const signatureAt = (route: string) => `/api${path}/inspection/${route}`;
   const editing = editsArrival || editsDeparture;
   const steps = editsArrival ? arrivalSteps : departureSteps;
   // Later steps open only once the first one is saved.
@@ -96,7 +99,7 @@ export function InspectionScreen({ id, step }: { id: string; step: number }) {
         {editsArrival && current === 1 && (
           <Section title="Checklist de entrada">
             <div className={card}>
-              <ChecklistForm orderId={order.id} inspection={inspection} mileageKm={order.mileageKm} />
+              <ChecklistForm orderId={order.id} inspection={inspection ?? undefined} mileageKm={order.mileageKm} />
             </div>
           </Section>
         )}
@@ -163,12 +166,12 @@ export function InspectionScreen({ id, step }: { id: string; step: number }) {
               <Signed
                 title="Aceite da entrada"
                 detail={`${acceptance.name}, ${acceptance.by === "signature" ? "assinatura no balcão" : "confirmação pelo link"}, em ${formatDate(acceptance.at)}.`}
-                signature={acceptance.signature}
+                signature={acceptance.by === "signature" ? signatureAt("signature") : null}
               />
             ) : (
               <p className={`${card} font-bold`}>Entrada sem aceite do cliente.</p>
             )}
-            {handover && <Signed title="Entrega do carro" detail={`Recebido por ${handover.receiverName} em ${formatDate(handover.at)}.`} signature={handover.signature} />}
+            {handover && <Signed title="Entrega do carro" detail={`Recebido por ${handover.receiverName} em ${formatDate(handover.deliveredAt!)}.`} signature={signatureAt("delivery/signature")} />}
             <Differences inspection={view} />
             <ArrivalSummary inspection={view} mileageKm={order.mileageKm} />
           </>

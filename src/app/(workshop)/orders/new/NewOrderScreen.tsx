@@ -1,12 +1,12 @@
 "use client";
 
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import type { OwnedVehicle } from "@/shared/data/model";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { IntakeForm } from "@/features/orders";
 import { Allowed } from "@/shared/auth/Allowed";
-import { getCustomer } from "@/shared/data/customers";
-import { useDatabase } from "@/shared/data/store";
-import { findVehicleByPlate } from "@/shared/data/vehicles";
 import { normalizePlate } from "@/shared/lib/plate";
 import { Avatar } from "@/shared/ui/Avatar";
 import { FormColumn } from "@/shared/ui/FormColumn";
@@ -24,11 +24,12 @@ export function NewOrderScreen({ typed }: { typed: string }) {
 }
 
 function NewOrder({ typed }: { typed: string }) {
-  const database = useDatabase();
-  if (!database) return <WorkshopSkeleton />;
   const plate = normalizePlate(typed);
-  const vehicle = plate ? findVehicleByPlate(database, plate) : null;
-  const owner = vehicle ? getCustomer(database, vehicle.customerId) : null;
+  const found = useResource<OwnedVehicle[]>(plate ? `/vehicles?plate=${plate}` : null);
+  const waiting = plate ? pending(<WorkshopSkeleton />, found) : null;
+  if (waiting) return waiting;
+  const vehicle = found.data?.[0];
+  const owner = vehicle?.owner;
 
   return (
     <FormColumn>

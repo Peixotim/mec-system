@@ -1,5 +1,5 @@
 import { Package, Receipt, Wrench } from 'lucide-react'
-import type { ClientOrder } from '@/shared/data/clientView'
+import type { ClientOrder } from '@/shared/data/model'
 import { formatMoney } from '@/shared/lib/money'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { itemKinds } from '../itemKinds'

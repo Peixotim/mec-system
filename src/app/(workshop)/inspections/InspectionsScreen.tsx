@@ -2,9 +2,10 @@
 
 import { ArrowRight, ClipboardCheck, SearchX } from "lucide-react";
 import Link from "next/link";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
 import { inspectionStage, inspectionStageLabels, type InspectionStage } from "@/shared/data/inspections";
-import { useDatabase } from "@/shared/data/store";
-import { listOrderSummaries, type OrderSummary } from "@/shared/data/summaries";
+import type { OrderSummary } from "@/shared/data/model";
 import { formatDate } from "@/shared/lib/date";
 import { formatOrderNumber } from "@/shared/lib/orderNumber";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -35,23 +36,24 @@ const tones: Record<InspectionStage, string> = {
 
 const count = (total: number, one: string, many: string) => `${total} ${total === 1 ? one : many}`;
 
-function toRow(summary: OrderSummary) {
-  const { inspection, status } = summary.order;
-  const finished = status === "finished";
-  const stage = inspectionStage(inspection ? { acceptance: inspection.acceptance, delivered: !!inspection.handover } : null, finished);
+function toRow(order: OrderSummary) {
+  const { inspection } = order;
+  const finished = order.status === "finished";
+  const stage = inspectionStage(inspection, finished);
   const missed = !inspection && finished;
   return {
-    ...summary,
+    order,
     stage,
     label: missed ? "Concluída sem vistoria" : inspectionStageLabels[stage],
     detail: inspection
-      ? `${count(inspection.damages.length, "avaria", "avarias")} · ${count(inspection.photos.length, "foto", "fotos")}`
+      ? `${count(inspection.damages, "avaria", "avarias")} · ${count(inspection.photos, "foto", "fotos")}`
       : missed ? "Entrada não registrada" : "Fazer a vistoria",
   };
 }
 
 function InspectionCard({ row }: { row: ReturnType<typeof toRow> }) {
-  const { order, vehicle, owner } = row;
+  const { order } = row;
+  const { vehicle, owner } = order;
   return (
     <Link href={`/orders/${order.id}/inspection`} className="press lift group grid h-full content-between gap-4 rounded-xl bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -75,10 +77,11 @@ function InspectionCard({ row }: { row: ReturnType<typeof toRow> }) {
 }
 
 export function InspectionsScreen({ search, stage }: { search: string; stage: string }) {
-  const database = useDatabase();
-  if (!database) return <WorkshopSkeleton />;
+  const orders = useResource<OrderSummary[]>(`/orders?${new URLSearchParams({ search })}`);
+  const waiting = pending(<WorkshopSkeleton />, orders);
+  if (waiting) return waiting;
   const current = filters.find((filter) => filter.stage === stage) ?? filters[0];
-  const all = listOrderSummaries(database, { search }).map(toRow);
+  const all = orders.data!.map(toRow);
   const inStage = (wanted?: InspectionStage) => (wanted ? all.filter((row) => row.stage === wanted) : all);
   const shown = inStage(current.stage);
   const missing = inStage("pending").length;

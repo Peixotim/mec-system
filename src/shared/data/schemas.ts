@@ -6,7 +6,7 @@ import { normalizePhone } from '@/shared/lib/phone'
 import { normalizePlate } from '@/shared/lib/plate'
 import { parseWhole } from '@/shared/lib/wholeNumber'
 
-function parsed<T>(parse: (input: string) => T | null, message: string) {
+export function parsed<T>(parse: (input: string) => T | null, message: string) {
   return z.string().transform((input, context) => {
     const value = parse(input)
     if (value !== null) return value
@@ -15,11 +15,11 @@ function parsed<T>(parse: (input: string) => T | null, message: string) {
   })
 }
 
-function text(min: number, max: number, message: string) {
+export function text(min: number, max: number, message: string) {
   return z.string().trim().min(min, message).max(max, `Use no máximo ${max} caracteres.`)
 }
 
-function integer(min: number, max: number, message: string) {
+export function integer(min: number, max: number, message: string) {
   return parsed((input) => {
     const value = parseWhole(input.replace(/\s/g, ''))
     return value !== null && value >= min && value <= max ? value : null

@@ -2,15 +2,13 @@
 
 import { CalendarDays, Gauge, PackagePlus, Receipt, UserRound, Wrench } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { InspectionLink } from "@/features/inspection";
 import { EntryForm, EntryList, QrPanel, StatusControl } from "@/features/orders";
 import { ItemForm, MechanicQuote } from "@/features/quotes";
-import { useCan } from "@/shared/auth/staffSession";
-import { getCustomer } from "@/shared/data/customers";
-import { getOrder } from "@/shared/data/orders";
-import { useDatabase } from "@/shared/data/store";
-import { getVehicle } from "@/shared/data/vehicles";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import { useCan } from "@/shared/auth/session";
+import type { OrderDetail } from "@/shared/data/model";
 import { formatDate, relativeDay } from "@/shared/lib/date";
 import { formatOrderNumber } from "@/shared/lib/orderNumber";
 import { Modal } from "@/shared/ui/Modal";
@@ -23,16 +21,15 @@ import { StatusBadge } from "@/shared/ui/StatusBadge";
 type OrderScreenProps = { id: string; tab: "services" | "quote"; origin: string; reachable: boolean };
 
 export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
-  const database = useDatabase();
+  const detail = useResource<OrderDetail>(`/orders/${encodeURIComponent(id)}`);
   const writesService = useCan("service.write");
   const changesStatus = useCan("status.change");
   const writesQuote = useCan("quote.write");
   const seesCost = useCan("cost.view");
-  if (!database) return <WorkshopSkeleton />;
-  const order = getOrder(database, id);
-  if (!order) notFound();
-  const vehicle = getVehicle(database, order.vehicleId)!;
-  const owner = getCustomer(database, vehicle.customerId)!;
+  const waiting = pending(<WorkshopSkeleton />, detail);
+  if (waiting) return waiting;
+  const order = detail.data!;
+  const { vehicle, owner } = order;
   const editable = order.status !== "finished";
 
   return (
@@ -59,7 +56,7 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
           {!editable && <QrPanel path={`/track/${order.token}`} origin={origin} reachable={reachable} />}
           <InspectionLink
             href={`/orders/${order.id}/inspection`}
-            progress={order.inspection ? { acceptance: order.inspection.acceptance, delivered: !!order.inspection.handover } : null}
+            progress={order.inspection}
             finished={!editable}
           />
           <div className="print:hidden">

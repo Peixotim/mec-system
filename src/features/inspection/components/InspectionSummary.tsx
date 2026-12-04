@@ -1,13 +1,13 @@
 import { TriangleAlert } from 'lucide-react'
 import { carParts, checklistItems, damageKinds, fuelLevels, labelOf, photoViews, warningLights } from '@/shared/data/inspectionModel'
-import { deliveryDifferences, type ClientInspection } from '@/shared/data/inspections'
+import { deliveryDifferences, type InspectionReport } from '@/shared/data/inspections'
 import { PhotoFrame } from '@/shared/ui/PhotoFrame'
 
 const card = 'grid gap-3 rounded-xl bg-surface p-5 shadow-card'
 const title = 'font-display text-lg font-extrabold tracking-[-0.02em]'
 const allViews = [...photoViews, { value: 'damage', label: 'Avaria' }] as const
 
-function DamageList({ damages }: { damages: ClientInspection['damages'] }) {
+function DamageList({ damages }: { damages: InspectionReport['damages'] }) {
   if (!damages.length) return <p className="text-muted">Nenhuma avaria anotada.</p>
   return (
     <ul className="grid gap-4">
@@ -19,8 +19,8 @@ function DamageList({ damages }: { damages: ClientInspection['damages'] }) {
             {damage.note && <p className="text-sm text-muted">{damage.note}</p>}
             {damage.photos.length > 0 && (
               <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                {damage.photos.map((fileName, photo) => (
-                  <PhotoFrame key={`${photo}${fileName}`} fileName={fileName} alt={name} />
+                {damage.photos.map((url) => (
+                  <PhotoFrame key={url} src={url} alt={name} />
                 ))}
               </div>
             )}
@@ -31,7 +31,7 @@ function DamageList({ damages }: { damages: ClientInspection['damages'] }) {
   )
 }
 
-function Items({ items }: { items: ClientInspection['items'] }) {
+function Items({ items }: { items: InspectionReport['items'] }) {
   return (
     <dl className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
       {checklistItems.map(({ value, label }) => (
@@ -44,7 +44,7 @@ function Items({ items }: { items: ClientInspection['items'] }) {
   )
 }
 
-export function ArrivalSummary({ inspection, mileageKm }: { inspection: ClientInspection; mileageKm: number }) {
+export function ArrivalSummary({ inspection, mileageKm }: { inspection: InspectionReport; mileageKm: number }) {
   const photos = inspection.photos.filter((photo) => photo.stage === 'intake')
   const lights = inspection.warningLights.map((light) => labelOf(warningLights, light)).join(', ')
   return (
@@ -69,12 +69,12 @@ export function ArrivalSummary({ inspection, mileageKm }: { inspection: ClientIn
         <section className={card}>
           <h2 className={title}>Fotos da entrada</h2>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {photos.map((photo, index) => {
+            {photos.map((photo) => {
               const label = labelOf(allViews, photo.view)
               return (
-                <li key={`${index}${photo.fileName}`} className="grid gap-2">
+                <li key={photo.url} className="grid gap-2">
                   <span className="kicker">{label}</span>
-                  <PhotoFrame fileName={photo.fileName} alt={label} />
+                  <PhotoFrame src={photo.url} alt={label} />
                 </li>
               )
             })}
@@ -85,7 +85,7 @@ export function ArrivalSummary({ inspection, mileageKm }: { inspection: ClientIn
   )
 }
 
-export function Differences({ inspection }: { inspection: ClientInspection }) {
+export function Differences({ inspection }: { inspection: InspectionReport }) {
   const { delivery } = inspection
   if (!delivery) return null
   const { missingItems, lessFuel, newDamages } = deliveryDifferences(inspection)

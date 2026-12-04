@@ -14,7 +14,7 @@ export function ViewPhotos({ orderId, inspection }: { orderId: string; inspectio
           <li key={value} className="grid content-start gap-2">
             <p className="kicker">{label}</p>
             {photos.map((photo) => (
-              <StoredPhoto key={photo.id} fileName={photo.fileName} alt={label} remove={() => removeInspectionPhotoAction(orderId, photo.id)} />
+              <StoredPhoto key={photo.id} src={photo.url} alt={label} remove={() => removeInspectionPhotoAction(orderId, photo.id)} />
             ))}
             <PhotoPicker label={`Foto: ${label.toLowerCase()}`} tall={!photos.length} send={(form) => addInspectionPhotoAction({ orderId, view: value, damageId: null }, form)} />
           </li>

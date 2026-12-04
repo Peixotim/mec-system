@@ -92,8 +92,11 @@ export type Stage = 'intake' | 'delivery'
 
 export type Damage = { id: string; stage: Stage; part: CarPart; kind: DamageKind; note: string }
 
-export type InspectionPhoto = { id: string; stage: Stage; view: PhotoView; damageId: string | null; fileName: string }
+export type InspectionPhoto = { id: string; stage: Stage; view: PhotoView; damageId: string | null; url: string }
 
+export type Delivery = { fuelLevel: FuelLevel; items: ChecklistItems; mileageKm: number; notes: string }
+
+// Names of who signed only come to the staff.
 export type Inspection = {
   fuelLevel: FuelLevel
   items: ChecklistItems
@@ -102,9 +105,10 @@ export type Inspection = {
   notes: string
   // Grows with every change, so nobody accepts a version they did not see.
   revision: number
-  acceptance: { by: 'signature' | 'link'; name: string; signature: string | null; at: string } | null
+  acceptance: { by: 'signature' | 'link'; at: string; name?: string } | null
   damages: Damage[]
   photos: InspectionPhoto[]
-  delivery: { fuelLevel: FuelLevel; items: ChecklistItems; mileageKm: number; notes: string } | null
-  handover: { receiverName: string; signature: string; at: string } | null
+  delivery: (Delivery & { deliveredAt: string | null; receiverName?: string }) | null
 }
+
+export type InspectionAnswer = { inspection: Inspection | null }

@@ -13,7 +13,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, zod, lucid
 ```
 src/
   app/          rotas finas: buscam dados e compõem
-  features/     auth, customers, vehicles, orders, quotes, team, shop
+  features/     auth, customers, vehicles, orders, inspection, quotes, team, shop
   shared/       ui, theme, auth, data, lib
 ```
 
@@ -27,6 +27,7 @@ Sistema da oficina Nippon Drive, com as cores do logo. Visual inspirado no Komad
 
 - Situação da OS: Aberta, Aguardando aprovação, Em execução, Concluída. Concluída é somente leitura até reabrir.
 - Situação do veículo é calculada a partir das ordens.
+- Vistoria: feita em etapas. Aberta a ordem, o carro é conferido na entrada (com a quilometragem, que é a da ordem) e o cliente aceita (assinatura no balcão ou confirmação pelo link). Depois do aceite não muda. Na entrega, com a ordem concluída, confere de novo e quem recebe assina. A página Vistorias lista a situação de todas as ordens, feitas e não feitas.
 - QR code existe só em OS concluída.
 - O cliente nunca recebe custo nem margem.
 
@@ -37,6 +38,7 @@ Sistema da oficina Nippon Drive, com as cores do logo. Visual inspirado no Komad
 | Serviços e fotos | sim | sim | ver | ver |
 | Mudar andamento | sim | sim | sim | não |
 | Abrir ordem | sim | sim | sim | não |
+| Vistoria do carro | sim | sim | sim | ver |
 | Clientes e carros | sim | ver | sim | ver |
 | Preço do orçamento | sim | ver | sim | sim |
 | Custo e margem | sim | não | não | sim |
@@ -55,7 +57,7 @@ Caminhos e parâmetros em inglês; textos em português.
 |---|---|
 | `/` | Página pública da oficina: endereço e horários |
 | `/login`, `/customer/login` | Entrada da equipe e do cliente |
-| `/dashboard`, `/orders`, `/customers`, `/vehicles`, `/team` | Oficina |
+| `/dashboard`, `/orders`, `/inspections`, `/customers`, `/vehicles`, `/team` | Oficina |
 | `/customer` | Área do cliente |
 | `/track/[token]` | Link do QR code |
 

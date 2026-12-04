@@ -6,7 +6,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "demo": "next build && next start -H 0.0.0.0",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
@@ -18,8 +17,7 @@
     "next": "16.4.6",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "zod": "^4.0.0"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

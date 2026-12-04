@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 
+// The owner the API was started with, in a local database that exists only for tests.
+const owner = { user: process.env.E2E_OWNER_USERNAME ?? 'dono', password: process.env.E2E_OWNER_PASSWORD ?? 'senha-local-e2e' }
+// Different on every run, so the same database serves many.
+const run = String(Date.now()).slice(-6)
+const plate = `TST${run[0]}E${run.slice(1, 3)}`
+const phone = `319${run}12`
+const mechanic = `joao${run}`
+
 async function pngPhoto(page: Page) {
   const base64 = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
@@ -38,14 +46,14 @@ async function signInStaff(page: Page, user: string, password: string) {
   await page.waitForURL('**/dashboard')
 }
 
-test('the shop documents and finishes an order, the client reads it without seeing costs', async ({ page, context }) => {
-  await signInStaff(page, 'dono', 'nippon123')
+test('the shop documents and finishes an order, the client reads it without seeing costs', async ({ page, browser }) => {
+  await signInStaff(page, owner.user, owner.password)
 
   await page.goto('/orders/new')
-  await page.getByLabel('Placa do veículo').fill('tst1e23')
+  await page.getByLabel('Placa do veículo').fill(plate.toLowerCase())
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByLabel('Nome do cliente').fill('Cliente Teste')
-  await page.getByLabel('Celular com DDD').fill('(31) 91234-5678')
+  await page.getByLabel('Celular com DDD').fill(phone)
   await page.getByLabel('Código de acesso').fill('482913')
   await page.getByLabel('Marca').fill('Fiat')
   await page.getByLabel('Modelo').fill('Pulse')
@@ -108,13 +116,14 @@ test('the shop documents and finishes an order, the client reads it without seei
   await sign(page, 'Nome de quem recebe', 'Recebedor Teste', 'Entregar o carro')
   await expect(page.getByRole('heading', { name: 'Entrega do carro' })).toBeVisible()
 
-  // Demo data lives in this browser, so the client is the same browser after the staff signs out.
-  await page.getByRole('button', { name: 'Sair' }).click()
-  await page.waitForURL('**/login')
-  const client = await context.newPage()
+  // The client is on another device, with nothing of the shop in it.
+  const client = await browser.newPage()
   await client.goto(new URL(link).pathname)
   await expect(client.getByRole('heading', { name: 'Seu Fiat Pulse está pronto' })).toBeVisible()
-  await expect(client.getByRole('img', { name: 'Antes: Troca de bieleta' })).toBeVisible()
+  const photo = client.getByRole('img', { name: 'Antes: Troca de bieleta' })
+  await expect(photo).toBeVisible()
+  await expect(photo).toHaveJSProperty('complete', true)
+  await expect(photo).not.toHaveJSProperty('naturalWidth', 0)
   await client.getByRole('link', { name: /Ver itens/ }).click()
   await expect(client.getByText('Bieleta', { exact: true })).toBeVisible()
   expect(await client.content()).not.toMatch(/97,31|9731|unitCost/)
@@ -126,35 +135,87 @@ test('the shop documents and finishes an order, the client reads it without seei
   await expect(client).toHaveURL(/\/login$/)
 
   await client.goto('/customer/login')
-  await client.getByLabel('Celular com DDD').fill('31912345678')
+  await client.getByLabel('Celular com DDD').fill(phone)
   await client.getByLabel('Código de acesso').fill('482913')
   await client.getByRole('button', { name: 'Ver meus serviços' }).click()
   await expect(client.getByRole('link', { name: /Barulho na suspensão/ })).toBeVisible()
+  await client.close()
+})
+
+test('the client accepts the arrival from their own phone and the list shows it', async ({ page, browser }) => {
+  await signInStaff(page, owner.user, owner.password)
+  await page.goto(`/orders/new?plate=${plate}`)
+  await page.getByLabel('O que o cliente relatou').fill('Revisão dos freios')
+  await page.getByLabel('Quilometragem').fill('15200')
+  await page.getByRole('button', { name: 'Abrir ordem de serviço' }).click()
+  await page.waitForURL(/\/orders\/[0-9a-f-]{36}\/inspection$/)
+  await answerAll(page)
+  await page.getByRole('button', { name: 'Salvar e continuar' }).click()
+  for (const heading of ['Fotos', 'Aceite do cliente']) {
+    await page.getByRole('link', { name: 'Continuar' }).click()
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+  }
+  const link = await page.getByRole('link', { name: 'link de acompanhamento' }).getAttribute('href')
+
+  const client = await browser.newPage()
+  await client.goto(link!)
+  await client.getByLabel('Seu nome').fill('Cliente Teste')
+  await client.getByRole('button', { name: /Confirmo/ }).click()
+  await expect(client.getByRole('status')).toContainText('Vistoria aceita em')
+  await client.close()
+
+  await page.goto(`/inspections?search=${plate}`)
+  await expect(page.getByRole('link', { name: /Entrada aceita pelo cliente.*0 avarias · 0 fotos/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Carro entregue e conferido.*1 avaria · 1 foto/ })).toBeVisible()
 })
 
 test('the owner creates a mechanic access that never sees cost nor the team', async ({ page }) => {
-  await signInStaff(page, 'dono', 'nippon123')
+  await signInStaff(page, owner.user, owner.password)
   await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Equipe' }).click()
   await page.getByRole('button', { name: 'Novo acesso' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Nome').fill('João Silva')
-  await dialog.getByLabel('Usuário').fill('joao')
+  await dialog.getByLabel('Usuário').fill(mechanic)
   await dialog.getByLabel('Senha', { exact: true }).fill('segredo1')
   await dialog.getByRole('button', { name: 'Criar acesso' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByText('@joao')).toBeVisible()
+  await expect(page.getByText(`@${mechanic}`)).toBeVisible()
   await page.getByRole('button', { name: 'Sair' }).click()
   await page.waitForURL('**/login')
 
-  await signInStaff(page, 'joao', 'segredo1')
+  await signInStaff(page, mechanic, 'segredo1')
   await expect(page.getByRole('link', { name: 'Equipe' })).toHaveCount(0)
   await expect(page.getByText('Faturamento')).toHaveCount(0)
   await page.goto('/team')
   await expect(page).toHaveURL(/\/dashboard$/)
   await page.goto('/orders')
-  await page.getByRole('link', { name: /ABC1D23/ }).click()
+  await page.getByRole('link', { name: new RegExp(plate) }).last().click()
   await page.getByRole('link', { name: 'Orçamento' }).click()
   await expect(page.getByText('Total do cliente')).toBeVisible()
   await expect(page.getByText(/Custo|Sua margem/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Adicionar item' })).toHaveCount(0)
+})
+
+test('the shop corrects a customer and adds another car', async ({ page }) => {
+  await signInStaff(page, owner.user, owner.password)
+  await page.goto(`/customers?search=${phone}`)
+  await page.getByRole('link', { name: /Cliente Teste/ }).click()
+  await expect(page.getByText('482913', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Editar dados do cliente' }).click()
+  await page.getByRole('dialog').getByLabel('Nome do cliente').fill('Cliente Corrigido')
+  await page.getByRole('dialog').getByRole('button', { name: 'Salvar alterações' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1, name: /Cliente Corrigido/ })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Adicionar veículo' }).click()
+  await page.getByLabel('Placa').fill(plate)
+  await page.getByLabel('Marca').fill('Honda')
+  await page.getByLabel('Modelo').fill('Fit')
+  await page.getByLabel('Ano').fill('2020')
+  await page.getByRole('button', { name: 'Cadastrar veículo' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: `A placa ${plate} já está cadastrada.` })).toBeVisible()
+  await page.getByLabel('Placa').fill(plate.replace('TST', 'OUT'))
+  await page.getByRole('button', { name: 'Cadastrar veículo' }).click()
+  await page.waitForURL(/\/vehicles\/[0-9a-f-]{36}$/)
+  await expect(page.getByRole('heading', { level: 1, name: /Honda Fit 2020/ })).toBeVisible()
 })

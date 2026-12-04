@@ -1,15 +1,15 @@
-import type { OrderSummary } from '@/shared/data/summaries'
+import type { OrderSummary } from '@/shared/data/model'
 import type { OrderRow } from './OrderList'
 
-export function workshopOrderRow({ order, vehicle, owner, totalCents }: OrderSummary): OrderRow {
+export function workshopOrderRow({ id, number, status, createdAt, totalCents, vehicle, owner }: OrderSummary): OrderRow {
   return {
-    href: `/orders/${order.id}`,
-    number: order.number,
+    href: `/orders/${id}`,
+    number,
     plate: vehicle.plate,
     title: `${vehicle.brand} ${vehicle.model} ${vehicle.year}`,
     subtitle: owner.name,
-    status: order.status,
-    createdAt: order.createdAt,
+    status,
+    createdAt,
     totalCents,
   }
 }

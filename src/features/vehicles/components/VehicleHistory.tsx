@@ -1,11 +1,10 @@
 import { ClipboardList } from 'lucide-react'
-import type { Vehicle } from '@/shared/data/model'
-import type { VehicleStatus } from '@/shared/data/vehicles'
+import type { Vehicle, VehicleStatus } from '@/shared/data/model'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { OrderList, type OrderRow } from '@/shared/ui/OrderList'
 import { VehicleStatusBadge } from './VehicleStatusBadge'
 
-type VehicleHistoryProps = { vehicle: Vehicle; status: VehicleStatus; rows: OrderRow[] }
+type VehicleHistoryProps = { vehicle: Omit<Vehicle, 'id'>; status: VehicleStatus; rows: OrderRow[] }
 
 export function VehicleHistory({ vehicle, status, rows }: VehicleHistoryProps) {
   return (

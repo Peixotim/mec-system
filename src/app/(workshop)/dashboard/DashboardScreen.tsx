@@ -2,13 +2,12 @@
 
 import { ArrowRight, CarFront } from "lucide-react";
 import Link from "next/link";
-import { dashboardStats, RevenueCard, YardCard } from "@/features/orders";
-import { useCan } from "@/shared/auth/staffSession";
-import { useDatabase } from "@/shared/data/store";
-import { listOrderSummaries } from "@/shared/data/summaries";
+import { RevenueCard, YardCard } from "@/features/orders";
+import { pending } from "@/shared/api/pending";
+import { useResource } from "@/shared/api/resource";
+import type { Dashboard, OrderSummary } from "@/shared/data/model";
 import { shopTimeZone } from "@/shared/lib/date";
 import { buttonClasses } from "@/shared/ui/buttonClasses";
-import { DemoDataNotice } from "@/shared/ui/DemoDataNotice";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { Hello } from "@/shared/ui/Hello";
 import { OrderList } from "@/shared/ui/OrderList";
@@ -21,14 +20,13 @@ import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
 const today = new Intl.DateTimeFormat("pt-BR", { timeZone: shopTimeZone, weekday: "long", day: "numeric", month: "long" });
 
 export function DashboardScreen() {
-  const database = useDatabase();
-  const seesRevenue = useCan("revenue.view");
-  const resetsData = useCan("team.manage");
-  if (!database) return <WorkshopSkeleton />;
+  const dashboard = useResource<Dashboard>("/dashboard");
+  const orders = useResource<OrderSummary[]>("/orders");
+  const waiting = pending(<WorkshopSkeleton />, dashboard, orders);
+  if (waiting) return waiting;
+  const stats = dashboard.data!;
   const now = new Date();
-  const summaries = listOrderSummaries(database);
-  const active = summaries.filter((summary) => summary.order.status !== "finished");
-  const stats = dashboardStats(summaries.map((summary) => summary.order), now);
+  const active = orders.data!.filter((order) => order.status !== "finished");
 
   return (
     <>
@@ -36,8 +34,8 @@ export function DashboardScreen() {
         <PageHeader kicker={today.format(now)} title={<><Hello />, oficina</>} />
         <SearchForm action="/orders" label="Placa, cliente ou OS" />
       </div>
-      <div style={{ animationDelay: "80ms" }} className={`grid animate-rise gap-4 ${seesRevenue ? "lg:grid-cols-[1.35fr_1fr]" : ""}`}>
-        {seesRevenue && <RevenueCard stats={stats} />}
+      <div style={{ animationDelay: "80ms" }} className={`grid animate-rise gap-4 ${stats.month ? "lg:grid-cols-[1.35fr_1fr]" : ""}`}>
+        {stats.month && <RevenueCard month={stats.month} change={stats.revenueChange ?? null} recentTotalsCents={stats.recentTotalsCents ?? []} />}
         <YardCard stats={stats} now={now} />
       </div>
       <Section
@@ -56,7 +54,6 @@ export function DashboardScreen() {
           <EmptyState icon={CarFront} title="Pátio vazio" description="Quando o próximo carro chegar, abra a ordem pelo botão Nova ordem." />
         )}
       </Section>
-      {resetsData && <DemoDataNotice />}
     </>
   );
 }

@@ -71,6 +71,8 @@ Os endereços antigos (`/entrar`, `/cliente/entrar`, `/painel`, `/os/...`) redir
 
 ## Desenvolvimento
 
+Variáveis: copie `.env.example` para `.env.local` e ajuste.
+
 Com a API rodando em `http://localhost:3333` (passos no README do `mec-system-back`):
 
 ```bash

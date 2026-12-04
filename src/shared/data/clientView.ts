@@ -1,3 +1,4 @@
+import { toClientInspection } from './inspections'
 import type { Database, ServiceOrder, Vehicle } from './model'
 
 export type ClientOrder = ReturnType<typeof toClientOrder>
@@ -25,6 +26,7 @@ export function toClientOrder(order: ServiceOrder, vehicle: Vehicle) {
       photos: entry.photos.map((photo) => ({ kind: photo.kind, fileName: photo.fileName })),
     })),
     items,
+    inspection: order.inspection ? toClientInspection(order.inspection) : null,
     totalCents: items.reduce((total, item) => total + item.totalCents, 0),
   }
 }

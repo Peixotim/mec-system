@@ -7,7 +7,7 @@ type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { label: stri
 export function TextArea({ label, hint, ...textarea }: TextAreaProps) {
   return (
     <Field label={label} hint={hint}>
-      {(field) => <textarea rows={3} {...field} {...textarea} className={`${fieldClasses} field-sizing-content py-2.5`} />}
+      {(field) => <textarea rows={3} {...field} {...textarea} className={`${fieldClasses} field-sizing-content min-h-32! py-3 lg:min-h-36!`} />}
     </Field>
   )
 }

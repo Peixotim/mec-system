@@ -8,7 +8,7 @@ import { ExportForm } from './ExportQr'
 
 vi.mock('../qrExport/qrPdf', () => ({ qrLabelsPdf: vi.fn(() => ({ output: () => new Blob() })) }))
 vi.mock('../qrExport/sheetPdf', () => ({ sheetPdf: vi.fn(() => ({ output: () => new Blob() })) }))
-vi.mock('../qrExport/deliver', () => ({ downloadFile: vi.fn(), printFile: vi.fn(() => 'printing') }))
+vi.mock('../qrExport/deliver', () => ({ downloadFile: vi.fn(), printFile: vi.fn() }))
 
 const url = 'https://nippondrive.com.br/track/3f0c2a9e-5b1d-4c7a-9e2f-8d6b4a1c0e55'
 
@@ -88,16 +88,22 @@ test('blocked storage still prints', async () => {
   expect(radio('5×7 óleo')).toBeChecked()
   press('Imprimir')
   await waitFor(() => expect(printFile).toHaveBeenCalled())
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.getByRole('alert')).toBeEmptyDOMElement()
   read.mockRestore()
   write.mockRestore()
 })
 
+test('the places for messages are there before any message, so that they are read aloud', () => {
+  renderForm()
+  expect(screen.getByRole('alert')).toBeEmptyDOMElement()
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
+})
+
 test('a browser that cannot print says where the file went', async () => {
-  vi.mocked(printFile).mockReturnValueOnce('downloaded')
+  vi.mocked(printFile).mockImplementationOnce((_file, _name, downloaded) => downloaded())
   renderForm()
   press('Imprimir')
-  expect(await screen.findByRole('status')).toHaveTextContent('PDF baixado. Abra o arquivo para imprimir.')
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('PDF baixado. Abra o arquivo para imprimir.'))
 })
 
 test('a failure is told', async () => {
@@ -106,6 +112,6 @@ test('a failure is told', async () => {
   })
   renderForm()
   press('Baixar PDF')
-  expect(await screen.findByRole('alert')).toHaveTextContent('Não deu para gerar o PDF. Tente de novo.')
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Não deu para gerar o PDF. Tente de novo.'))
   expect(screen.getByRole('button', { name: 'Baixar PDF' })).toBeEnabled()
 })

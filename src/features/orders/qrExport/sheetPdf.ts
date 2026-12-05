@@ -15,15 +15,21 @@ export type SheetOrder = Pick<
 const swaps: [RegExp, string][] = [
   [/[‘’]/g, "'"],
   [/[“”]/g, '"'],
-  [/[–—]/g, '-'],
+  [/[‐-―−]/g, '-'],
+  [/→/g, '->'],
   [/…/g, '...'],
   [/•/g, '-'],
   [/\t/g, ' '],
 ]
 
+const undrawable = /[^\n -~ -ÿ]/g
+
 // The fonts built into PDF readers only draw Latin-1: anything else would garble its whole line.
+// A letter beyond it keeps its plain form, so that a name is never left with holes.
 export const printable = (text: string) =>
-  swaps.reduce((result, [from, to]) => result.replace(from, to), text.normalize('NFC')).replace(/[^\n -~ -ÿ]/g, '')
+  swaps
+    .reduce((result, [from, to]) => result.replace(from, to), text.normalize('NFC'))
+    .replace(undrawable, (character) => character.normalize('NFD')[0].replace(undrawable, ''))
 
 const page = { width: 210, height: 297, margin: 15 }
 const width = page.width - 2 * page.margin

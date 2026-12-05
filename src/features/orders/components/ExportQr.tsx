@@ -111,7 +111,7 @@ export function ExportForm({ order, url }: ExportProps) {
       const name = pdfFileName(order, content)
       const file = doc.output('blob')
       if (!print) downloadFile(file, name)
-      else if (printFile(file, name) === 'downloaded') setNotice('PDF baixado. Abra o arquivo para imprimir.')
+      else printFile(file, name, () => setNotice('PDF baixado. Abra o arquivo para imprimir.'))
       if (labels) keepChoice(choice)
     } catch {
       setProblem({ error: 'Não deu para gerar o PDF. Tente de novo.' })
@@ -138,16 +138,12 @@ export function ExportForm({ order, url }: ExportProps) {
           <Preview choice={choice} url={url} />
         </>
       )}
-      {problem && (
-        <p id="qrError" role="alert" className="text-sm font-medium text-danger">
-          {problem.error}
-        </p>
-      )}
-      {notice && (
-        <p role="status" className="text-sm font-medium">
-          {notice}
-        </p>
-      )}
+      <p id="qrError" role="alert" className="text-sm font-medium text-danger empty:hidden">
+        {problem?.error}
+      </p>
+      <p role="status" className="text-sm font-medium empty:hidden">
+        {notice}
+      </p>
       <div className="grid gap-2">
         <button type="submit" value="download" disabled={busy} className={buttonClasses('primary', 'lg')}>
           <Download size={18} aria-hidden />

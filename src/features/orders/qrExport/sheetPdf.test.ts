@@ -40,6 +40,11 @@ test('what a phone keyboard types stays readable', () => {
   expect(printable('São João')).toBe('São João')
 })
 
+test('a letter or dash the font lacks falls back to the plain one', () => {
+  expect(printable('Nguyễn Šimon Ćosić')).toBe('Nguyen Simon Cosic')
+  expect(printable('Ar‑condicionado − ok → pronto')).toBe('Ar-condicionado - ok -> pronto')
+})
+
 test('long text wraps and long orders take more pages', () => {
   const entries = Array.from({ length: 40 }, (_, index) => ({ ...order.entries[0], id: String(index), description: 'Peça trocada e testada. '.repeat(8) }))
   const doc = sheetPdf({ ...order, complaint: 'x'.repeat(600), entries }, url)

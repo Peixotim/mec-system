@@ -7,12 +7,14 @@ export function downloadFile(blob: Blob, name: string) {
 
 let printing: HTMLIFrameElement | undefined
 
-export function printFile(blob: Blob, name: string): 'printing' | 'downloaded' {
-  // Phones come without a PDF viewer to print from.
-  if (!navigator.pdfViewerEnabled) {
+// Where the browser cannot print the file, it hands it over and says so through downloaded.
+export function printFile(blob: Blob, name: string, downloaded: () => void) {
+  const handOver = () => {
     downloadFile(blob, name)
-    return 'downloaded'
+    downloaded()
   }
+  // Phones come without a PDF viewer to print from.
+  if (!navigator.pdfViewerEnabled) return handOver()
   if (printing) {
     URL.revokeObjectURL(printing.src)
     printing.remove()
@@ -23,9 +25,14 @@ export function printFile(blob: Blob, name: string): 'printing' | 'downloaded' {
   frame.setAttribute('aria-hidden', 'true')
   // Off screen instead of hidden: some browsers print nothing from a hidden frame.
   frame.className = 'fixed -left-[200vw] size-px'
-  frame.onload = () => frame.contentWindow?.print()
+  frame.onload = () => {
+    try {
+      frame.contentWindow?.print()
+    } catch {
+      handOver()
+    }
+  }
   frame.src = URL.createObjectURL(blob)
   document.body.append(frame)
   printing = frame
-  return 'printing'
 }

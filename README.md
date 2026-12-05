@@ -6,7 +6,7 @@ Os dados ficam na API (repositório `mec-system-back`, NestJS). Integração des
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, lucide-react, qrcode, Vitest, Playwright, pnpm.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, lucide-react, qrcode, jspdf, Vitest, Playwright, pnpm.
 
 ## Arquitetura
 
@@ -29,6 +29,7 @@ Sistema da oficina Nippon Drive, com as cores do logo. Visual inspirado no Komad
 - Situação do veículo é calculada a partir das ordens.
 - Vistoria: feita em etapas. Aberta a ordem, o carro é conferido na entrada (com a quilometragem, que é a da ordem) e o cliente aceita (assinatura no balcão ou confirmação pelo link). Depois do aceite não muda. Na entrega, com a ordem concluída, confere de novo e quem recebe assina. A página Vistorias lista a situação de todas as ordens, feitas e não feitas.
 - QR code existe só em OS concluída.
+- Imprimir o QR gera um PDF no próprio navegador: só o código, no tamanho do adesivo (etiqueta avulsa ou folha A4), ou uma folha A4 com os dados da ordem, sem custo. O nome do arquivo leva carro, primeiro nome do cliente e número da ordem. O QR usa `NEXT_PUBLIC_SITE_URL` quando definida.
 - O cliente nunca recebe custo nem margem.
 
 ## Equipe e papéis
@@ -98,6 +99,6 @@ Publique a API antes. Variáveis do site:
 |---|---|
 | `API_URL` | Endereço da API, sem `/api` (ex.: `https://api.exemplo.com.br`). Sem ela, o site abre, mas nenhum dado carrega. |
 | `PROXY_SECRET` | O mesmo segredo da API. Com ele, o site informa o endereço do visitante e o limite de tentativas de login vale por pessoa. |
-| `NEXT_PUBLIC_SITE_URL` | Só com domínio próprio, para os links absolutos. |
+| `NEXT_PUBLIC_SITE_URL` | Só com domínio próprio, para os links absolutos e o endereço dentro do QR code. |
 
 Na API, `APP_ORIGINS` precisa listar o endereço do site. O endereço do visitante vem do cabeçalho `x-real-ip`, que a Vercel preenche; em outra hospedagem, garanta que o proxy da frente sobrescreve esse cabeçalho.

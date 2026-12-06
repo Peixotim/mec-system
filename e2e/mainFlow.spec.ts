@@ -106,6 +106,17 @@ test('the shop documents and finishes an order, the client reads it without seei
   await page.getByRole('dialog').getByRole('button', { name: 'Finalizar' }).click()
   const link = await page.getByLabel('Link do cliente').inputValue()
 
+  await page.getByRole('button', { name: 'Imprimir' }).click()
+  const printing = page.getByRole('dialog')
+  const sticker = page.waitForEvent('download')
+  await printing.getByRole('button', { name: 'Baixar PDF' }).click()
+  expect((await sticker).suggestedFilename()).toMatch(/^fiat_pulse_cliente_os_\d{4,}_qr\.pdf$/)
+  await printing.getByText('QR code e dados', { exact: true }).click()
+  const orderSheet = page.waitForEvent('download')
+  await printing.getByRole('button', { name: 'Baixar PDF' }).click()
+  expect((await orderSheet).suggestedFilename()).toMatch(/^fiat_pulse_cliente_os_\d{4,}\.pdf$/)
+  await page.getByRole('button', { name: 'Fechar' }).click()
+
   await page.getByRole('link', { name: /Vistoria do carro/ }).click()
   await answerAll(page)
   await page.getByRole('group', { name: /^Macaco/ }).getByText('Não tem', { exact: true }).click()

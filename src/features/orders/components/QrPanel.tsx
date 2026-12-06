@@ -1,22 +1,14 @@
 import { ExternalLink } from 'lucide-react'
-import QRCode from 'qrcode'
+import type { OrderDetail } from '@/shared/data/model'
 import { buttonClasses } from '@/shared/ui/buttonClasses'
 import { fieldClasses } from '@/shared/ui/fieldClasses'
-import { PrintButton } from './PrintButton'
+import { qrSvg } from '../qrExport/qrMatrix'
+import { ExportQr } from './ExportQr'
 
-function qrSvg(url: string) {
-  let svg = ''
-  // The callback form runs synchronously, so the panel renders in a single pass.
-  QRCode.toString(url, { type: 'svg', margin: 2, color: { dark: '#1d1d1f', light: '#fcfcfd' } }, (error, output) => {
-    if (error) throw error
-    svg = output
-  })
-  return svg
-}
-
-export function QrPanel({ path, origin, reachable }: { path: string; origin: string; reachable: boolean }) {
+export function QrPanel({ order, origin, reachable }: { order: OrderDetail; origin: string; reachable: boolean }) {
+  const path = `/track/${order.token}`
   const url = `${origin}${path}`
-  const svg = qrSvg(url)
+  const svg = qrSvg(url, 2)
 
   return (
     <section aria-labelledby="qrTitle" className="grid justify-items-center gap-4 rounded-xl bg-surface p-5 text-center shadow-card">
@@ -38,7 +30,7 @@ export function QrPanel({ path, origin, reachable }: { path: string; origin: str
           <ExternalLink size={18} aria-hidden />
           Ver como o cliente
         </a>
-        <PrintButton />
+        <ExportQr order={order} url={url} />
       </div>
     </section>
   )

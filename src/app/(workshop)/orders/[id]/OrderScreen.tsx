@@ -53,7 +53,7 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <aside className="grid gap-4 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1">
-          {!editable && <QrPanel path={`/track/${order.token}`} origin={origin} reachable={reachable} />}
+          {!editable && <QrPanel order={order} origin={origin} reachable={reachable} />}
           <InspectionLink
             href={`/orders/${order.id}/inspection`}
             progress={order.inspection}

@@ -20,6 +20,10 @@ export function removeEntryAction(orderId: string, entryId: string): Promise<Act
   return attempt(() => change(`/orders/${orderId}/entries/${entryId}`, { method: 'DELETE' }))
 }
 
+export function trashOrderAction(orderId: string): Promise<ActionState> {
+  return attempt(() => change(`/orders/${orderId}`, { method: 'DELETE' }))
+}
+
 export function setStatusAction(orderId: string, from: OrderStatus, to: OrderStatus): Promise<ActionState> {
   return attempt(() => change(`/orders/${orderId}/status`, { method: 'PATCH', body: { from, to } }))
 }

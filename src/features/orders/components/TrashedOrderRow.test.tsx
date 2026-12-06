@@ -37,7 +37,7 @@ const renderRow = () => render(<TrashedOrderRow order={order} />)
 
 test('shows the number, the car, the customer, the total and when it was removed', () => {
   renderRow()
-  expect(screen.getByText(/OS 0012/)).toBeInTheDocument()
+  expect(screen.getByText(/^OS 0012 · removida em/)).toBeInTheDocument()
   expect(screen.getByText('Honda Civic 2019')).toBeInTheDocument()
   expect(screen.getByText(/Pedro Teste/)).toBeInTheDocument()
   expect(screen.getByText('ABC1D23')).toBeInTheDocument()

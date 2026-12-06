@@ -24,6 +24,14 @@ export function trashOrderAction(orderId: string): Promise<ActionState> {
   return attempt(() => change(`/orders/${orderId}`, { method: 'DELETE' }))
 }
 
+export function restoreOrderAction(orderId: string): Promise<ActionState> {
+  return attempt(() => change(`/orders/trash/${orderId}/restore`, { method: 'POST' }))
+}
+
+export function purgeOrderAction(orderId: string): Promise<ActionState> {
+  return attempt(() => change(`/orders/trash/${orderId}`, { method: 'DELETE' }))
+}
+
 export function setStatusAction(orderId: string, from: OrderStatus, to: OrderStatus): Promise<ActionState> {
   return attempt(() => change(`/orders/${orderId}/status`, { method: 'PATCH', body: { from, to } }))
 }

@@ -37,6 +37,8 @@ export type OrderSummary = {
   inspection: Required<InspectionProgress> | null
 }
 
+export type TrashedOrder = OrderSummary & { deletedAt: string }
+
 export type PhotoKind = 'before' | 'after'
 
 export type Photo = { id: string; kind: PhotoKind; url: string }

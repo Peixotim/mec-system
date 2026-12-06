@@ -28,7 +28,7 @@ export function IntakeForm({ vehicleId, plate }: { vehicleId?: string; plate: st
   const step = (legend: string) => steps.indexOf(legend) + 1
 
   return (
-    <ActionForm action={openOrderAction.bind(null, vehicleId ?? null)} submitLabel="Abrir ordem de serviço" pendingLabel="Abrindo…">
+    <ActionForm action={openOrderAction.bind(null, vehicleId ? { vehicleId } : null)} submitLabel="Abrir ordem de serviço" pendingLabel="Abrindo…">
       {!vehicleId && (
         <>
           <Group step={step('Cliente')} legend="Cliente">

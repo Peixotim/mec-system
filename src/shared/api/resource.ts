@@ -60,9 +60,12 @@ export function clearResources() {
 }
 
 // A change made here, followed by fresh data. A refused one also refreshes: the screen may be stale.
+// What was deleted is forgotten, so the screen still showing it is not sent to a 404 before it can leave.
 export async function change<T = void>(path: string, options: NonNullable<Parameters<typeof api>[1]>) {
   try {
-    return await api<T>(path, options)
+    const result = await api<T>(path, options)
+    if (options.method === 'DELETE') entries.delete(path)
+    return result
   } finally {
     await refreshResources()
   }

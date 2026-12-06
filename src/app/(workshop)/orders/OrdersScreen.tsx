@@ -1,9 +1,12 @@
 "use client";
 
-import { ClipboardList, SearchX } from "lucide-react";
+import { ClipboardList, SearchX, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { pending } from "@/shared/api/pending";
 import { useResource } from "@/shared/api/resource";
+import { useCan } from "@/shared/auth/session";
 import type { OrderStatus, OrderSummary } from "@/shared/data/model";
+import { buttonClasses } from "@/shared/ui/buttonClasses";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { FilterPills } from "@/shared/ui/FilterPills";
 import { OrderList } from "@/shared/ui/OrderList";
@@ -23,6 +26,7 @@ const filters: { label: string; status?: OrderStatus }[] = [
 
 export function OrdersScreen({ search, status, view }: { search: string; status: string; view: ViewMode }) {
   const orders = useResource<OrderSummary[]>(`/orders?${new URLSearchParams({ search })}`);
+  const opensTrash = useCan("order.delete");
   const waiting = pending(<WorkshopSkeleton />, orders);
   if (waiting) return waiting;
   const current = filters.find((filter) => filter.status === status) ?? filters[0];
@@ -36,7 +40,18 @@ export function OrdersScreen({ search, status, view }: { search: string; status:
 
   return (
     <>
-      <PageHeader kicker={search ? `Busca: ${search}` : `${all.length} ${all.length === 1 ? "ordem" : "ordens"}`} title="Ordens de serviço" />
+      <PageHeader
+        kicker={search ? `Busca: ${search}` : `${all.length} ${all.length === 1 ? "ordem" : "ordens"}`}
+        title="Ordens de serviço"
+        action={
+          opensTrash && (
+            <Link href="/orders/trash" className={buttonClasses("ghost")}>
+              <Trash2 size={18} aria-hidden />
+              Lixeira
+            </Link>
+          )
+        }
+      />
       <div className="grid gap-4">
         <div className="flex gap-2">
           <SearchForm action="/orders" label="Placa, cliente ou OS" defaultValue={search} hidden={{ status: current.status, view: view === "list" ? view : undefined }} />

@@ -3,7 +3,7 @@
 import { CalendarDays, Gauge, PackagePlus, Receipt, UserRound, Wrench } from "lucide-react";
 import Link from "next/link";
 import { InspectionLink } from "@/features/inspection";
-import { EntryForm, EntryList, QrPanel, StatusControl } from "@/features/orders";
+import { EntryForm, EntryList, QrPanel, StatusControl, TrashOrderButton } from "@/features/orders";
 import { ItemForm, MechanicQuote } from "@/features/quotes";
 import { pending } from "@/shared/api/pending";
 import { useResource } from "@/shared/api/resource";
@@ -26,6 +26,7 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
   const changesStatus = useCan("status.change");
   const writesQuote = useCan("quote.write");
   const seesCost = useCan("cost.view");
+  const removesOrder = useCan("order.delete");
   const waiting = pending(<WorkshopSkeleton />, detail);
   if (waiting) return waiting;
   const order = detail.data!;
@@ -62,6 +63,11 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
           <div className="print:hidden">
             <StatusControl orderId={order.id} status={order.status} editable={changesStatus} />
           </div>
+          {removesOrder && (
+            <div className="print:hidden">
+              <TrashOrderButton orderId={order.id} />
+            </div>
+          )}
           <section aria-labelledby="complaintTitle" className="grid gap-3 rounded-xl bg-surface p-5 shadow-card print:hidden">
             <h2 id="complaintTitle" className="kicker">
               Relato do cliente

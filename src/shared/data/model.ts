@@ -5,9 +5,9 @@ export type Staff = { id: string; name: string; username: string; role: Role }
 
 export type Customer = { id: string; name: string; phone: string; createdAt: string; accessCode?: string }
 
-export type CustomerSummary = Customer & { plates: string[] }
-
 export type Vehicle = { id: string; plate: string; brand: string; model: string; year: number }
+
+export type CustomerSummary = Customer & { plates: string[]; vehicles: Vehicle[] }
 
 export type VehicleStatus = 'inService' | 'ready' | 'noOrders'
 

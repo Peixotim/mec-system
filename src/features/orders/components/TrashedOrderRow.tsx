@@ -38,7 +38,7 @@ export function TrashedOrderRow({ order }: { order: TrashedOrder }) {
         <p className="font-display text-lg font-bold tabular-nums">{formatMoney(totalCents)}</p>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" disabled={restoring} className={buttonClasses('secondary')} onClick={restore}>
+        <button type="button" aria-label={`Restaurar a OS ${formatOrderNumber(number)}`} disabled={restoring} className={buttonClasses('secondary')} onClick={restore}>
           <RotateCcw size={18} aria-hidden />
           Restaurar
         </button>
@@ -49,9 +49,10 @@ export function TrashedOrderRow({ order }: { order: TrashedOrder }) {
               Apagar de vez
             </>
           }
+          triggerLabel={`Apagar de vez a OS ${formatOrderNumber(number)}`}
           triggerClassName={buttonClasses('danger')}
-          title="Apagar de vez?"
-          message="Apaga a ordem, as fotos e as assinaturas. Não tem volta."
+          title={`Apagar de vez a OS ${formatOrderNumber(number)}?`}
+          message={`Apaga a OS ${formatOrderNumber(number)} (${vehicle.plate}), as fotos e as assinaturas. Não tem volta.`}
           confirmLabel="Apagar"
           action={purgeOrderAction.bind(null, id)}
         />

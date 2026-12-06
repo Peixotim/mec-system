@@ -53,22 +53,23 @@ test('never mentions cost', () => {
 test('restoring asks the API for that order', async () => {
   vi.mocked(restoreOrderAction).mockResolvedValue({ error: null })
   renderRow()
-  fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Restaurar a OS 0012' }))
   await waitFor(() => expect(restoreOrderAction).toHaveBeenCalledWith('order-1'))
 })
 
 test('a refused restore says why', async () => {
   vi.mocked(restoreOrderAction).mockResolvedValue({ error: 'Seu acesso não permite esta ação.' })
   renderRow()
-  fireEvent.click(screen.getByRole('button', { name: 'Restaurar' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Restaurar a OS 0012' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Seu acesso não permite esta ação.')
 })
 
 test('erasing for good waits for the confirmation', async () => {
   vi.mocked(purgeOrderAction).mockResolvedValue({ error: null })
   renderRow()
-  fireEvent.click(screen.getByRole('button', { name: 'Apagar de vez' }))
-  expect(screen.getByText('Apaga a ordem, as fotos e as assinaturas. Não tem volta.')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Apagar de vez a OS 0012' }))
+  expect(screen.getByRole('heading', { name: 'Apagar de vez a OS 0012?' })).toBeInTheDocument()
+  expect(screen.getByText('Apaga a OS 0012 (ABC1D23), as fotos e as assinaturas. Não tem volta.')).toBeInTheDocument()
   expect(purgeOrderAction).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Apagar' }))
   await waitFor(() => expect(purgeOrderAction).toHaveBeenCalledWith('order-1'))

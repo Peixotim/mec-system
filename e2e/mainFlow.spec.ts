@@ -323,6 +323,14 @@ test('the shop opens orders from registered customers and cars without typing th
   await expect(page.getByRole('link', { name: carName })).toBeVisible()
   // A long car name is cut short. The phone widens its layout to fit, so the measure is against the screen.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+  // Typing is enough: the results follow without the send button, and the field keeps the focus and the text.
+  const search = page.getByLabel('Placa, nome ou celular')
+  await search.pressSequentially('Sem Carro', { delay: 80 })
+  await expect(page).toHaveURL(/search=Sem\+Carro$/)
+  await expect(page.getByRole('link', { name: 'Novo carro deste cliente' }).first()).toBeVisible()
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue('Sem Carro')
+
   await page.getByLabel('Placa, nome ou celular').fill(secondPlate.toLowerCase())
   await page.getByRole('button', { name: 'Buscar' }).click()
   const car = page.getByRole('link', { name: carName })

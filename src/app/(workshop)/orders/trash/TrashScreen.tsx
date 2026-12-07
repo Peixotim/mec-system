@@ -8,7 +8,7 @@ import { Allowed } from "@/shared/auth/Allowed";
 import type { TrashedOrder } from "@/shared/data/model";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { PageSkeleton } from "@/shared/ui/Skeletons";
 
 export function TrashScreen() {
   return (
@@ -20,7 +20,7 @@ export function TrashScreen() {
 
 function Trash() {
   const trash = useResource<TrashedOrder[]>("/orders/trash");
-  const waiting = pending(<WorkshopSkeleton />, trash);
+  const waiting = pending(<PageSkeleton layout="rows" />, trash);
   if (waiting) return waiting;
   const orders = trash.data!;
 

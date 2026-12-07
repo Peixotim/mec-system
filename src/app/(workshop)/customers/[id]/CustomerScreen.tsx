@@ -15,14 +15,14 @@ import { Modal } from "@/shared/ui/Modal";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Section } from "@/shared/ui/Section";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { DetailSkeleton } from "@/shared/ui/Skeletons";
 
 const since = new Intl.DateTimeFormat("pt-BR", { timeZone: shopTimeZone, month: "long", year: "numeric" });
 
 export function CustomerScreen({ id }: { id: string }) {
   const detail = useResource<CustomerDetail>(`/customers/${encodeURIComponent(id)}`);
   const writes = useCan("customers.write");
-  const waiting = pending(<WorkshopSkeleton />, detail);
+  const waiting = pending(<DetailSkeleton />, detail);
   if (waiting) return waiting;
   const customer = detail.data!;
   const { vehicles } = customer;

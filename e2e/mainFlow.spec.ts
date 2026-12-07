@@ -287,6 +287,9 @@ test('the owner removes an order, finds it in the trash and restores it, and nob
 test('the shop opens orders from registered customers and cars without typing them again', async ({ page }) => {
   const carlessPhone = `319${run}34`
   const secondPlate = `TST${run[0]}G${run.slice(1, 3)}`
+  // Long on purpose, and its own on every run: the list without a search shows every car ever made here.
+  const model = `Corolla Altis Premium Hybrid ${run}`
+  const carName = new RegExp(`Toyota ${model} 2022`)
   await signInStaff(page, owner.user, owner.password)
   await page.goto('/customers')
   await page.getByRole('button', { name: 'Novo cliente' }).click()
@@ -305,7 +308,7 @@ test('the shop opens orders from registered customers and cars without typing th
   await expect(page.getByLabel('Nome do cliente')).toHaveCount(0)
   await page.getByLabel('Placa').fill(secondPlate)
   await page.getByLabel('Marca').fill('Toyota')
-  await page.getByLabel('Modelo').fill('Corolla Altis Premium Hybrid')
+  await page.getByLabel('Modelo').fill(model)
   await page.getByLabel('Ano').fill('2022')
   await page.getByLabel('O que o cliente relatou').fill('Primeira visita')
   await page.getByLabel('Quilometragem').fill('30000')
@@ -317,12 +320,12 @@ test('the shop opens orders from registered customers and cars without typing th
   await expect(page.getByRole('link', { name: new RegExp(`Cliente Sem Carro.*${secondPlate}`) })).toBeVisible()
 
   await page.goto('/orders/new')
-  await expect(page.getByRole('link', { name: /Toyota Corolla Altis Premium Hybrid 2022/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: carName })).toBeVisible()
   // A long car name is cut short. The phone widens its layout to fit, so the measure is against the screen.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
   await page.getByLabel('Placa, nome ou celular').fill(secondPlate.toLowerCase())
   await page.getByRole('button', { name: 'Buscar' }).click()
-  const car = page.getByRole('link', { name: /Toyota Corolla Altis Premium Hybrid 2022/ })
+  const car = page.getByRole('link', { name: carName })
   await expect(car).toBeVisible()
   await car.click()
   await expect(page.getByText('Veículo já cadastrado. Falta o atendimento.')).toBeVisible()

@@ -13,7 +13,7 @@ import { OrderList } from "@/shared/ui/OrderList";
 import { workshopOrderRow } from "@/shared/ui/orderRow";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SearchForm } from "@/shared/ui/SearchForm";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { ListSkeleton } from "@/shared/ui/Skeletons";
 import { type ViewMode, ViewToggle } from "@/shared/ui/ViewToggle";
 
 const filters: { label: string; status?: OrderStatus }[] = [
@@ -27,10 +27,10 @@ const filters: { label: string; status?: OrderStatus }[] = [
 export function OrdersScreen({ search, status, view }: { search: string; status: string; view: ViewMode }) {
   const orders = useResource<OrderSummary[]>(`/orders?${new URLSearchParams({ search })}`);
   const opensTrash = useCan("order.delete");
-  const waiting = pending(<WorkshopSkeleton />, orders);
-  if (waiting) return waiting;
+  const waiting = pending(<ListSkeleton />, orders);
   const current = filters.find((filter) => filter.status === status) ?? filters[0];
-  const all = orders.data!;
+  const all = orders.data ?? [];
+  const total = orders.data ? `${all.length} ${all.length === 1 ? "ordem" : "ordens"}` : " ";
   const countOf = (status?: OrderStatus) => (status ? all.filter((summary) => summary.status === status).length : all.length);
   const shown = current.status ? all.filter((summary) => summary.status === current.status) : all;
   const hrefFor = (filterStatus: OrderStatus | undefined, mode: ViewMode) => {
@@ -41,7 +41,7 @@ export function OrdersScreen({ search, status, view }: { search: string; status:
   return (
     <>
       <PageHeader
-        kicker={search ? `Busca: ${search}` : `${all.length} ${all.length === 1 ? "ordem" : "ordens"}`}
+        kicker={search ? `Busca: ${search}` : total}
         title="Ordens de serviço"
         action={
           opensTrash && (
@@ -62,11 +62,12 @@ export function OrdersScreen({ search, status, view }: { search: string; status:
           options={filters.map((filter) => ({ href: hrefFor(filter.status, view), label: filter.label, count: countOf(filter.status), active: filter === current }))}
         />
       </div>
-      {shown.length ? (
-        <OrderList view={view} rows={shown.map(workshopOrderRow)} />
-      ) : (
-        <EmptyState icon={search ? SearchX : ClipboardList} title="Nenhuma ordem aqui" description="Troque o filtro ou a busca." />
-      )}
+      {waiting ??
+        (shown.length ? (
+          <OrderList view={view} rows={shown.map(workshopOrderRow)} />
+        ) : (
+          <EmptyState icon={search ? SearchX : ClipboardList} title="Nenhuma ordem aqui" description="Troque o filtro ou a busca." />
+        ))}
     </>
   );
 }

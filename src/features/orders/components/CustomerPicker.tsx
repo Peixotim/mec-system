@@ -20,10 +20,10 @@ export function CustomerPicker({ customers, newHref }: { customers: CustomerSumm
   }
 
   return (
-    <div className="grid gap-4">
-      <ul className="grid gap-3">
+    <div className="grid grid-cols-1 gap-4">
+      <ul className="grid grid-cols-1 gap-3">
         {customers.map((customer, index) => (
-          <li key={customer.id} style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }} className="animate-rise grid gap-3 rounded-xl bg-surface p-4 shadow-card">
+          <li key={customer.id} style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }} className="animate-rise grid grid-cols-1 gap-3 rounded-xl bg-surface p-4 shadow-card">
             <div className="flex items-center gap-4">
               <Avatar name={customer.name} />
               <span className="grid min-w-0 gap-0.5">
@@ -32,7 +32,7 @@ export function CustomerPicker({ customers, newHref }: { customers: CustomerSumm
               </span>
             </div>
             {customer.vehicles.length > 0 && (
-              <ul className="grid gap-2">
+              <ul className="grid grid-cols-1 gap-2">
                 {customer.vehicles.map((vehicle) => (
                   <li key={vehicle.id}>
                     <Link href={`/orders/new?plate=${vehicle.plate}`} className="press group flex min-h-11 items-center gap-3 rounded-lg bg-subtle px-3 py-2">

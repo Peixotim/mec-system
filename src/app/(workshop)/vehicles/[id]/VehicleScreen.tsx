@@ -15,13 +15,13 @@ import { workshopOrderRow } from "@/shared/ui/orderRow";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PlateTag } from "@/shared/ui/PlateTag";
 import { Section } from "@/shared/ui/Section";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { DetailSkeleton } from "@/shared/ui/Skeletons";
 
 export function VehicleScreen({ id }: { id: string }) {
   const detail = useResource<VehicleDetail>(`/vehicles/${encodeURIComponent(id)}`);
   const writes = useCan("customers.write");
   const opensOrders = useCan("order.open");
-  const waiting = pending(<WorkshopSkeleton />, detail);
+  const waiting = pending(<DetailSkeleton />, detail);
   if (waiting) return waiting;
   const vehicle = detail.data!;
   const { owner, orders } = vehicle;

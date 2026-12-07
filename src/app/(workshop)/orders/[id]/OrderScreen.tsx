@@ -15,7 +15,7 @@ import { Modal } from "@/shared/ui/Modal";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PlateTag } from "@/shared/ui/PlateTag";
 import { SegmentedLinks } from "@/shared/ui/SegmentedLinks";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { DetailSkeleton } from "@/shared/ui/Skeletons";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
 type OrderScreenProps = { id: string; tab: "services" | "quote"; origin: string; reachable: boolean };
@@ -27,7 +27,7 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
   const writesQuote = useCan("quote.write");
   const seesCost = useCan("cost.view");
   const removesOrder = useCan("order.delete");
-  const waiting = pending(<WorkshopSkeleton />, detail);
+  const waiting = pending(<DetailSkeleton />, detail);
   if (waiting) return waiting;
   const order = detail.data!;
   const { vehicle, owner } = order;

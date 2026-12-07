@@ -13,7 +13,7 @@ import { FilterPills } from "@/shared/ui/FilterPills";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PlateTag } from "@/shared/ui/PlateTag";
 import { SearchForm } from "@/shared/ui/SearchForm";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { ListSkeleton } from "@/shared/ui/Skeletons";
 
 const filters: { label: string; stage?: InspectionStage }[] = [
   { label: "Todas" },
@@ -78,10 +78,9 @@ function InspectionCard({ row }: { row: ReturnType<typeof toRow> }) {
 
 export function InspectionsScreen({ search, stage }: { search: string; stage: string }) {
   const orders = useResource<OrderSummary[]>(`/orders?${new URLSearchParams({ search })}`);
-  const waiting = pending(<WorkshopSkeleton />, orders);
-  if (waiting) return waiting;
+  const waiting = pending(<ListSkeleton />, orders);
   const current = filters.find((filter) => filter.stage === stage) ?? filters[0];
-  const all = orders.data!.map(toRow);
+  const all = (orders.data ?? []).map(toRow);
   const inStage = (wanted?: InspectionStage) => (wanted ? all.filter((row) => row.stage === wanted) : all);
   const shown = inStage(current.stage);
   const missing = inStage("pending").length;
@@ -92,24 +91,25 @@ export function InspectionsScreen({ search, stage }: { search: string; stage: st
 
   return (
     <>
-      <PageHeader kicker={`${count(all.length - missing, "feita", "feitas")} · ${count(missing, "não feita", "não feitas")}`} title="Vistorias" />
+      <PageHeader kicker={orders.data ? `${count(all.length - missing, "feita", "feitas")} · ${count(missing, "não feita", "não feitas")}` : " "} title="Vistorias" />
       <div className="grid gap-4">
         <div className="flex">
           <SearchForm action="/inspections" label="Placa, cliente ou OS" defaultValue={search} hidden={{ stage: current.stage }} />
         </div>
         <FilterPills label="Situação" options={filters.map((filter) => ({ href: hrefFor(filter.stage), label: filter.label, count: inStage(filter.stage).length, active: filter === current }))} />
       </div>
-      {shown.length ? (
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {shown.map((row) => (
-            <li key={row.order.id}>
-              <InspectionCard row={row} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState icon={search ? SearchX : ClipboardCheck} title="Nenhuma vistoria aqui" description="Troque o filtro ou a busca." />
-      )}
+      {waiting ??
+        (shown.length ? (
+          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {shown.map((row) => (
+              <li key={row.order.id}>
+                <InspectionCard row={row} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState icon={search ? SearchX : ClipboardCheck} title="Nenhuma vistoria aqui" description="Troque o filtro ou a busca." />
+        ))}
     </>
   );
 }

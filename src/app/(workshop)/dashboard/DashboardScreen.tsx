@@ -15,14 +15,14 @@ import { workshopOrderRow } from "@/shared/ui/orderRow";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SearchForm } from "@/shared/ui/SearchForm";
 import { Section } from "@/shared/ui/Section";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { DashboardSkeleton } from "@/shared/ui/Skeletons";
 
 const today = new Intl.DateTimeFormat("pt-BR", { timeZone: shopTimeZone, weekday: "long", day: "numeric", month: "long" });
 
 export function DashboardScreen() {
   const dashboard = useResource<Dashboard>("/dashboard");
   const orders = useResource<OrderSummary[]>("/orders");
-  const waiting = pending(<WorkshopSkeleton />, dashboard, orders);
+  const waiting = pending(<DashboardSkeleton />, dashboard, orders);
   if (waiting) return waiting;
   const stats = dashboard.data!;
   const now = new Date();
@@ -32,7 +32,7 @@ export function DashboardScreen() {
     <>
       <div className="grid animate-rise gap-5 lg:grid-cols-[1fr_minmax(0,24rem)] lg:items-end">
         <PageHeader kicker={today.format(now)} title={<><Hello />, oficina</>} />
-        <SearchForm action="/orders" label="Placa, cliente ou OS" />
+        <SearchForm action="/orders" label="Placa, cliente ou OS" live={false} />
       </div>
       <div style={{ animationDelay: "80ms" }} className={`grid animate-rise gap-4 ${stats.month ? "lg:grid-cols-[1.35fr_1fr]" : ""}`}>
         {stats.month && <RevenueCard month={stats.month} change={stats.revenueChange ?? null} recentTotalsCents={stats.recentTotalsCents ?? []} />}

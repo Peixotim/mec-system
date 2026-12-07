@@ -7,7 +7,7 @@ import { CustomerFields } from '@/shared/ui/CustomerFields'
 import { TextArea } from '@/shared/ui/TextArea'
 import { TextField } from '@/shared/ui/TextField'
 import { VehicleFields } from '@/shared/ui/VehicleFields'
-import { openOrderAction } from '../actions'
+import { openOrderAction, type OpenTarget } from '../actions'
 
 function Group({ step, legend, children }: { step: number; legend: string; children: ReactNode }) {
   return (
@@ -23,21 +23,28 @@ function Group({ step, legend, children }: { step: number; legend: string; child
   )
 }
 
-export function IntakeForm({ vehicleId, plate }: { vehicleId?: string; plate: string }) {
-  const steps = vehicleId ? ['Atendimento'] : ['Cliente', 'Veículo', 'Atendimento']
+type IntakeFormProps = { vehicleId?: string; customer?: { id: string }; plate?: string }
+
+function targetOf({ vehicleId, customer }: IntakeFormProps): OpenTarget {
+  if (vehicleId) return { vehicleId }
+  return customer ? { customerId: customer.id } : null
+}
+
+export function IntakeForm({ vehicleId, customer, plate }: IntakeFormProps) {
+  const steps = vehicleId ? ['Atendimento'] : customer ? ['Veículo', 'Atendimento'] : ['Cliente', 'Veículo', 'Atendimento']
   const step = (legend: string) => steps.indexOf(legend) + 1
 
   return (
-    <ActionForm action={openOrderAction.bind(null, vehicleId ?? null)} submitLabel="Abrir ordem de serviço" pendingLabel="Abrindo…">
+    <ActionForm action={openOrderAction.bind(null, targetOf({ vehicleId, customer }))} submitLabel="Abrir ordem de serviço" pendingLabel="Abrindo…">
+      {!vehicleId && !customer && (
+        <Group step={step('Cliente')} legend="Cliente">
+          <CustomerFields />
+        </Group>
+      )}
       {!vehicleId && (
-        <>
-          <Group step={step('Cliente')} legend="Cliente">
-            <CustomerFields />
-          </Group>
-          <Group step={step('Veículo')} legend="Veículo">
-            <VehicleFields plate={plate} />
-          </Group>
-        </>
+        <Group step={step('Veículo')} legend="Veículo">
+          <VehicleFields plate={plate} />
+        </Group>
       )}
       <Group step={step('Atendimento')} legend="Atendimento">
         <TextArea label="O que o cliente relatou" name="complaint" placeholder="Barulho na suspensão dianteira ao passar em lombada" required />

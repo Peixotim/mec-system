@@ -11,19 +11,19 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { Modal } from "@/shared/ui/Modal";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SearchForm } from "@/shared/ui/SearchForm";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { ListSkeleton } from "@/shared/ui/Skeletons";
 
 export function CustomersScreen({ search }: { search: string }) {
   const found = useResource<CustomerSummary[]>(`/customers?${new URLSearchParams({ search })}`);
   const writes = useCan("customers.write");
-  const waiting = pending(<WorkshopSkeleton />, found);
-  if (waiting) return waiting;
-  const customers = found.data!;
+  const waiting = pending(<ListSkeleton />, found);
+  const customers = found.data ?? [];
+  const total = found.data ? `${customers.length} ${customers.length === 1 ? "cadastrado" : "cadastrados"}` : " ";
 
   return (
     <>
       <PageHeader
-        kicker={search ? `Busca: ${search}` : `${customers.length} ${customers.length === 1 ? "cadastrado" : "cadastrados"}`}
+        kicker={search ? `Busca: ${search}` : total}
         title="Clientes"
         action={
           writes && (
@@ -45,11 +45,12 @@ export function CustomersScreen({ search }: { search: string }) {
         }
       />
       <SearchForm action="/customers" label="Nome, celular ou placa" defaultValue={search} />
-      {customers.length ? (
-        <CustomerList customers={customers} />
-      ) : (
-        <EmptyState icon={search ? SearchX : Users} title="Nenhum cliente encontrado" description="Busque por outro termo ou cadastre um cliente novo." />
-      )}
+      {waiting ??
+        (customers.length ? (
+          <CustomerList customers={customers} />
+        ) : (
+          <EmptyState icon={search ? SearchX : Users} title="Nenhum cliente encontrado" description="Busque por outro termo ou cadastre um cliente novo." />
+        ))}
     </>
   );
 }

@@ -17,7 +17,7 @@ import { buttonClasses } from "@/shared/ui/buttonClasses";
 import { PhotoFrame } from "@/shared/ui/PhotoFrame";
 import { PlateTag } from "@/shared/ui/PlateTag";
 import { Section } from "@/shared/ui/Section";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { DetailSkeleton } from "@/shared/ui/Skeletons";
 
 const card = "rounded-xl bg-surface p-5 shadow-card lg:p-7";
 const arrivalSteps = ["Checklist", "Avarias", "Fotos", "Aceite"];
@@ -59,7 +59,7 @@ export function InspectionScreen({ id, step }: { id: string; step: number }) {
   const detail = useResource<OrderDetail>(path);
   const answer = useResource<InspectionAnswer>(`${path}/inspection`);
   const writes = useCan("inspection.write");
-  const waiting = pending(<WorkshopSkeleton />, detail, answer);
+  const waiting = pending(<DetailSkeleton />, detail, answer);
   if (waiting) return waiting;
   const order = detail.data!;
   const { vehicle } = order;

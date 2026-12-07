@@ -8,7 +8,7 @@ import { VehicleForm } from "@/features/vehicles";
 import { Allowed } from "@/shared/auth/Allowed";
 import { FormColumn } from "@/shared/ui/FormColumn";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { FormSkeleton } from "@/shared/ui/Skeletons";
 
 export function NewVehicleScreen({ customerId }: { customerId: string }) {
   return (
@@ -25,7 +25,7 @@ function NewVehicle({ customerId }: { customerId: string }) {
 
 function VehicleOf({ customerId }: { customerId: string }) {
   const detail = useResource<CustomerDetail>(`/customers/${encodeURIComponent(customerId)}`);
-  const waiting = pending(<WorkshopSkeleton />, detail);
+  const waiting = pending(<FormSkeleton />, detail);
   if (waiting) return waiting;
   const customer = detail.data!;
 

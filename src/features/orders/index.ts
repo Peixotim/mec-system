@@ -1,4 +1,5 @@
 export { ClientOrderView } from './components/ClientOrderView'
+export { CustomerPicker } from './components/CustomerPicker'
 export { EntryForm } from './components/EntryForm'
 export { EntryList } from './components/EntryList'
 export { IntakeForm } from './components/IntakeForm'

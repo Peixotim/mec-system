@@ -14,7 +14,7 @@ import { FormColumn } from "@/shared/ui/FormColumn";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PlateTag } from "@/shared/ui/PlateTag";
 import { SearchForm } from "@/shared/ui/SearchForm";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { FormSkeleton, ListSkeleton } from "@/shared/ui/Skeletons";
 
 type Params = { plate: string; search: string; customerId: string; fresh: boolean };
 
@@ -39,22 +39,20 @@ function NewOrder({ plate: typed, search, customerId, fresh }: Params) {
 
 function FindCustomer({ text }: { text: string }) {
   const found = useResource<CustomerSummary[]>(`/customers?${new URLSearchParams({ search: text })}`);
-  const waiting = pending(<WorkshopSkeleton />, found);
-  if (waiting) return waiting;
   const plate = normalizePlate(text);
 
   return (
     <FormColumn>
       <PageHeader kicker="Passo 1 de 2" title="Nova ordem" description="Busque o cliente ou o carro. Se não achar, cadastre." />
-      <SearchForm key={text} action="/orders/new" label="Placa, nome ou celular" defaultValue={text} />
-      <CustomerPicker customers={found.data!} newHref={plate ? `/orders/new?plate=${plate}` : "/orders/new?new=1"} />
+      <SearchForm action="/orders/new" label="Placa, nome ou celular" defaultValue={text} />
+      {pending(<ListSkeleton layout="rows" />, found) ?? <CustomerPicker customers={found.data!} newHref={plate ? `/orders/new?plate=${plate}` : "/orders/new?new=1"} />}
     </FormColumn>
   );
 }
 
 function ChosenCustomer({ id }: { id: string }) {
   const found = useResource<CustomerDetail>(`/customers/${encodeURIComponent(id)}`);
-  const waiting = pending(<WorkshopSkeleton />, found);
+  const waiting = pending(<FormSkeleton />, found);
   if (waiting) return waiting;
   const customer = found.data!;
 
@@ -75,7 +73,7 @@ function ChosenCustomer({ id }: { id: string }) {
 
 function ChosenPlate({ plate }: { plate: string }) {
   const found = useResource<OwnedVehicle[]>(`/vehicles?plate=${plate}`);
-  const waiting = pending(<WorkshopSkeleton />, found);
+  const waiting = pending(<FormSkeleton />, found);
   if (waiting) return waiting;
   const vehicle = found.data![0];
 

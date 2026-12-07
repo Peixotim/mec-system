@@ -7,7 +7,7 @@ import { pending } from "@/shared/api/pending";
 import { useResource } from "@/shared/api/resource";
 import { useStaff } from "@/shared/auth/session";
 import type { Staff } from "@/shared/data/model";
-import { WorkshopSkeleton } from "@/shared/ui/Skeletons";
+import { PageSkeleton } from "@/shared/ui/Skeletons";
 import { buttonClasses } from "@/shared/ui/buttonClasses";
 import { Modal } from "@/shared/ui/Modal";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -23,7 +23,7 @@ export function TeamScreen() {
 function Team() {
   const staff = useStaff();
   const team = useResource<Staff[]>("/staff");
-  const waiting = pending(<WorkshopSkeleton />, team);
+  const waiting = pending(<PageSkeleton layout="rows" />, team);
   if (waiting) return waiting;
   const members = team.data!;
 

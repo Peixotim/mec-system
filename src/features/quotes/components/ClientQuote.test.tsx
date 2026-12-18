@@ -75,6 +75,14 @@ test('says who approved and offers no second approval', () => {
   expect(approveButton()).toBeNull()
 })
 
+test('warns when the quote changes while the customer is reading it', () => {
+  const warning = 'O orçamento foi atualizado. Confira os itens e o total antes de aprovar.'
+  const { rerender } = show(order)
+  expect(screen.queryByText(warning)).toBeNull()
+  rerender(<ClientQuote order={{ ...order, quote: { ...order.quote, revision: 4 } }} access={{ token: 'abc' }} />)
+  expect(screen.getByText(warning)).toHaveAttribute('role', 'status')
+})
+
 test.each(['open', 'inProgress', 'finished'] as const)('offers no approval when %s', (status) => {
   show({ ...order, status })
   expect(approveButton()).toBeNull()

@@ -1,8 +1,9 @@
 'use client'
 
+import type { ClientAccess } from '@/shared/data/model'
 import { ActionForm } from '@/shared/ui/ActionForm'
 import { TextField } from '@/shared/ui/TextField'
-import { confirmInspectionAction, signDeliveryAction, signIntakeAction, type ClientAccess } from '../actions'
+import { confirmInspectionAction, signDeliveryAction, signIntakeAction } from '../actions'
 import { SignaturePad } from './SignaturePad'
 
 const Signer = ({ label }: { label: string }) => <TextField label={label} name="name" autoComplete="off" maxLength={80} />

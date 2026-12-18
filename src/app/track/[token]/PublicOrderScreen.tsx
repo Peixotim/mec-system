@@ -7,7 +7,7 @@ import { progressOf } from "@/shared/data/inspections";
 import type { ClientOrder } from "@/shared/data/model";
 import { ConfirmForm, InspectionLink } from "@/features/inspection";
 import { ClientOrderView } from "@/features/orders";
-import { ClientQuote } from "@/features/quotes";
+import { ClientQuote, QuoteIntro } from "@/features/quotes";
 import { ClientInspectionPage } from "@/app/ClientInspectionPage";
 import { formatOrderNumber } from "@/shared/lib/orderNumber";
 import { NarrowPage } from "@/shared/ui/NarrowPage";
@@ -33,8 +33,8 @@ export function PublicOrderScreen({ token, view }: { token: string; view: "order
   }
 
   return view === "quote" ? (
-    <NarrowPage back={{ href: `/track/${token}`, label: "Serviço" }} kicker={car} title="Orçamento" description={<PlateTag plate={order.vehicle.plate} />}>
-      <ClientQuote order={order} />
+    <NarrowPage back={{ href: `/track/${token}`, label: "Serviço" }} kicker={`OS ${formatOrderNumber(order.number)}`} title="Orçamento" description={<QuoteIntro order={order} />}>
+      <ClientQuote order={order} access={{ token }} />
     </NarrowPage>
   ) : (
     <NarrowPage

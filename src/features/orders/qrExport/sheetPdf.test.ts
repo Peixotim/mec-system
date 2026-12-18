@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { printable, sheetPdf, type SheetOrder } from './sheetPdf'
+import { printable } from '@/shared/lib/pdfWriter'
+import { sheetPdf, type SheetOrder } from './sheetPdf'
 
 const url = 'https://nippondrive.com.br/track/3f0c2a9e-5b1d-4c7a-9e2f-8d6b4a1c0e55'
 

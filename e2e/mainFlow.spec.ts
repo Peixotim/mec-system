@@ -99,8 +99,26 @@ test('the shop documents and finishes an order, the client reads it without seei
   await page.getByRole('dialog').getByRole('button', { name: 'Adicionar item' }).click()
   await expect(page.getByText('Custo R$ 97,31')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Enviar para aprovação' }).click()
+  // The order offers it next to its progress too.
+  const share = page.getByRole('region', { name: /Enviar ao cliente/ })
+  await share.getByRole('button', { name: 'Enviar para aprovação' }).click()
   await expect(page.getByRole('button', { name: 'Aprovado, iniciar serviço' })).toBeVisible()
+  const quoteLink = await share.getByLabel('Link do orçamento').inputValue()
+
+  const reader = await browser.newPage()
+  await reader.goto(new URL(quoteLink).pathname)
+  await expect(reader.getByText('Olá, Cliente.')).toBeVisible()
+  const quoteFile = reader.waitForEvent('download')
+  await reader.getByRole('button', { name: 'Baixar PDF' }).click()
+  expect((await quoteFile).suggestedFilename()).toMatch(/^fiat_pulse_cliente_orcamento_os_\d{4,}\.pdf$/)
+  await reader.getByLabel('Seu nome').fill('Cliente Teste')
+  await reader.getByRole('button', { name: 'Aprovar orçamento' }).click()
+  // The public page keeps to the first name.
+  await expect(reader.getByText(/Aprovado por Cliente em/)).toBeVisible()
+  expect(await reader.content()).not.toMatch(/97,31|9731|unitCost/)
+  await reader.close()
+  await page.reload()
+  await expect(share.getByText(/Aprovado por Cliente Teste em/)).toBeVisible()
   await page.getByRole('button', { name: /Situação/ }).click()
   await page.getByRole('option', { name: 'Em execução' }).click()
   await page.getByRole('button', { name: 'Finalizar ordem' }).click()

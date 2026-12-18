@@ -57,9 +57,15 @@ export type QuoteItem = {
 
 export type OrderTotals = { priceCents: number; costCents?: number; marginCents?: number }
 
+export type QuoteApproval = { revision: number; approvedAt: string | null; approvedBy: string | null }
+
+// How a customer got to an order: by the tracking link or signed in to their own area.
+export type ClientAccess = { token: string } | { orderId: string }
+
 export type OrderDetail = OrderSummary & {
   mileageKm: number
   token: string
+  quote: QuoteApproval
   entries: ServiceEntry[]
   items: QuoteItem[]
   totals: OrderTotals
@@ -72,6 +78,8 @@ export type ClientOrder = {
   mileageKm: number
   createdAt: string
   finishedAt: string | null
+  customerFirstName: string
+  quote: QuoteApproval
   vehicle: Omit<Vehicle, 'id'>
   entries: { title: string; description: string; photos: Photo[] }[]
   items: (Omit<QuoteItem, 'id' | 'unitCostCents'> & { totalCents: number })[]

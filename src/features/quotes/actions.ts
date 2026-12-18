@@ -20,3 +20,7 @@ const approvePath = (access: ClientAccess) =>
 export function approveQuoteAction(access: ClientAccess, _state: ActionState, form: FormData): Promise<ActionState> {
   return attempt(() => change(approvePath(access), { method: 'POST', body: fieldsOf(form) }))
 }
+
+export function sendForApprovalAction(orderId: string): Promise<ActionState> {
+  return attempt(() => change(`/orders/${orderId}/status`, { method: 'PATCH', body: { from: 'open', to: 'awaitingApproval' } }))
+}

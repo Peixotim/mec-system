@@ -2,15 +2,17 @@ import type { ClientOrder, OrderDetail } from '@/shared/data/model'
 
 export type QuoteDocument = Pick<ClientOrder, 'number' | 'vehicle' | 'mileageKm' | 'customerFirstName' | 'items' | 'totalCents' | 'quote'>
 
+const firstName = (name: string) => name.trim().split(/\s+/)[0]
+
 // Every field is named, so the cost cannot come along by accident.
 export function documentOfOrder({ number, vehicle, mileageKm, owner, items, totals, quote }: OrderDetail): QuoteDocument {
   const { plate, brand, model, year } = vehicle
   return {
     number,
     mileageKm,
-    quote,
+    quote: { ...quote, approvedBy: quote.approvedBy && firstName(quote.approvedBy) },
     vehicle: { plate, brand, model, year },
-    customerFirstName: owner.name.trim().split(/\s+/)[0],
+    customerFirstName: firstName(owner.name),
     items: items.map(({ description, kind, quantity, unitPriceCents }) => ({
       description,
       kind,

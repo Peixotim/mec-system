@@ -14,7 +14,10 @@ const photoLabels = { before: 'Antes', after: 'Depois' }
 
 const nextSteps: Record<OrderStatus, { headline: string; text: (order: ClientOrder) => string }> = {
   open: { headline: 'Carro recebido', text: () => 'A oficina está avaliando o que precisa ser feito.' },
-  awaitingApproval: { headline: 'Orçamento pronto', text: () => 'Confira os itens e fale com a oficina para aprovar.' },
+  awaitingApproval: {
+    headline: 'Orçamento pronto',
+    text: (order) => (order.quote.approvedAt ? 'Orçamento aprovado. A oficina vai iniciar o serviço.' : 'Confira os itens e aprove o orçamento.'),
+  },
   inProgress: { headline: 'Em serviço', text: () => 'O serviço está sendo feito. Cada etapa aparece aqui, com foto.' },
   finished: { headline: 'Pronto para buscar', text: (order) => `Concluído em ${formatDate(order.finishedAt!)}.` },
 }

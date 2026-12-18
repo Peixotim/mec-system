@@ -113,7 +113,8 @@ test('the shop documents and finishes an order, the client reads it without seei
   expect((await quoteFile).suggestedFilename()).toMatch(/^fiat_pulse_cliente_orcamento_os_\d{4,}\.pdf$/)
   await reader.getByLabel('Seu nome').fill('Cliente Teste')
   await reader.getByRole('button', { name: 'Aprovar orçamento' }).click()
-  await expect(reader.getByText(/Aprovado por Cliente Teste em/)).toBeVisible()
+  // The public page keeps to the first name.
+  await expect(reader.getByText(/Aprovado por Cliente em/)).toBeVisible()
   expect(await reader.content()).not.toMatch(/97,31|9731|unitCost/)
   await reader.close()
   await page.reload()

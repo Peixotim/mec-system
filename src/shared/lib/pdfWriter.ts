@@ -57,10 +57,10 @@ export function pdfWriter(ink: string) {
     }
   }
 
-  const rule = () => {
+  const rule = (color = '#b4b4b4') => {
     room(6)
     y += 3
-    doc.setDrawColor(180)
+    doc.setDrawColor(color)
     doc.line(page.margin, y, right, y)
     y += 2
   }

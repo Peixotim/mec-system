@@ -4,7 +4,7 @@ import { CalendarDays, Gauge, PackagePlus, Receipt, UserRound, Wrench } from "lu
 import Link from "next/link";
 import { InspectionLink } from "@/features/inspection";
 import { EntryForm, EntryList, QrPanel, StatusControl, TrashOrderButton } from "@/features/orders";
-import { ItemForm, MechanicQuote } from "@/features/quotes";
+import { ItemForm, MechanicQuote, QuoteShare } from "@/features/quotes";
 import { pending } from "@/shared/api/pending";
 import { useResource } from "@/shared/api/resource";
 import { useCan } from "@/shared/auth/session";
@@ -111,6 +111,7 @@ export function OrderScreen({ id, tab, origin, reachable }: OrderScreenProps) {
                   <ItemForm orderId={order.id} showCost={seesCost} />
                 </Modal>
               )}
+              {order.items.length > 0 && <QuoteShare order={order} origin={origin} reachable={reachable} canSend={changesStatus} />}
             </div>
           )}
         </div>

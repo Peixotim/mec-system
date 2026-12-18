@@ -9,7 +9,7 @@ import type { ClientOrder } from "@/shared/data/model";
 import { redirect } from "next/navigation";
 import { ConfirmForm, InspectionLink } from "@/features/inspection";
 import { ClientOrderView } from "@/features/orders";
-import { ClientQuote } from "@/features/quotes";
+import { ClientQuote, QuoteIntro } from "@/features/quotes";
 import { ClientInspectionPage } from "@/app/ClientInspectionPage";
 import { formatOrderNumber } from "@/shared/lib/orderNumber";
 import { NarrowPage } from "@/shared/ui/NarrowPage";
@@ -38,8 +38,8 @@ export function CustomerOrderScreen({ id, view }: { id: string; view: "order" | 
   }
 
   return view === "quote" ? (
-    <NarrowPage back={{ href: `/customer/orders/${id}`, label: "Serviço" }} kicker={car} title="Orçamento" description={<PlateTag plate={order.vehicle.plate} />}>
-      <ClientQuote order={order} />
+    <NarrowPage back={{ href: `/customer/orders/${id}`, label: "Serviço" }} kicker={`OS ${formatOrderNumber(order.number)}`} title="Orçamento" description={<QuoteIntro order={order} />}>
+      <ClientQuote order={order} access={{ orderId: id }} />
     </NarrowPage>
   ) : (
     <NarrowPage

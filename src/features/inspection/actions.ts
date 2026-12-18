@@ -1,6 +1,7 @@
 import { change } from '@/shared/api/resource'
 import { DomainError } from '@/shared/data/errors'
 import { checklistItems, type CarPart, type InspectionPhoto } from '@/shared/data/inspectionModel'
+import type { ClientAccess } from '@/shared/data/model'
 import type { ActionState } from '@/shared/lib/actionState'
 import { attempt, fieldsOf } from '@/shared/lib/attempt'
 
@@ -67,8 +68,6 @@ export function saveDeliveryAction(orderId: string, _state: ActionState, form: F
 export function signDeliveryAction(orderId: string, _state: ActionState, form: FormData) {
   return attempt(() => change(`${base(orderId)}/delivery/signature`, { method: 'POST', body: signatureForm(form) }))
 }
-
-export type ClientAccess = { token: string } | { orderId: string }
 
 // The customer agrees from the tracking link or from their own area.
 const confirmPath = (access: ClientAccess) =>

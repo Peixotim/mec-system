@@ -22,7 +22,7 @@ export const printable = (text: string) =>
 export const page = { width: 210, height: 297, margin: 15 }
 export const right = page.width - page.margin
 const width = page.width - 2 * page.margin
-const columns = { quantity: page.margin + 115, unit: page.margin + 148 }
+const columns = { quantity: page.margin + 112, unit: page.margin + 143 }
 const lineOf = (size: number) => size * 0.5
 
 // An A4 sheet written from the top down, taking a new page when the next piece does not fit.

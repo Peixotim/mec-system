@@ -58,6 +58,11 @@ test('cost and surname never leave the mechanic screen', () => {
   expect(JSON.stringify(made)).not.toMatch(/cost|margin|Silva|9731/i)
 })
 
+test('the file a customer gets carries only the first name of who approved', () => {
+  const approved = { ...detail, quote: { revision: 1, approvedAt: '2026-12-17T12:00:00Z', approvedBy: 'João  Silva' } }
+  expect(documentOfOrder(approved).quote.approvedBy).toBe('João')
+})
+
 test('long and large items wrap onto more pages', () => {
   const big = { description: 'x'.repeat(120), kind: 'part' as const, quantity: 999, unitPriceCents: 100_000_000, totalCents: 99_900_000_000 }
   const doc = quotePdf({ ...quote, items: Array(60).fill(big) }, url, issuedAt)

@@ -28,6 +28,7 @@ Sistema da oficina Nippon Drive, com as cores do logo. Visual inspirado no Komad
 - Situação da OS: Aberta, Aguardando aprovação, Em execução, Concluída. Concluída é somente leitura até reabrir.
 - Situação do veículo é calculada a partir das ordens.
 - Vistoria: feita em etapas. Aberta a ordem, o carro é conferido na entrada (com a quilometragem, que é a da ordem) e o cliente aceita (assinatura no balcão ou confirmação pelo link). Depois do aceite não muda. Na entrega, com a ordem concluída, confere de novo e quem recebe assina. A página Vistorias lista a situação de todas as ordens, feitas e não feitas.
+- Orçamento: a aba Orçamento envia o link ou baixa o PDF. O cliente aprova pelo nome, só com a OS em Aguardando aprovação; mudar itens anula a aprovação, e aprovar não muda a situação.
 - QR code existe só em OS concluída.
 - Imprimir o QR gera um PDF no próprio navegador: só o código, no tamanho do adesivo (etiqueta avulsa ou folha A4), ou uma folha A4 com os dados da ordem, sem custo. O nome do arquivo leva carro, primeiro nome do cliente e número da ordem. O QR usa `NEXT_PUBLIC_SITE_URL` quando definida.
 - O cliente nunca recebe custo nem margem.
@@ -59,6 +60,7 @@ Caminhos e parâmetros em inglês; textos em português.
 | `/dashboard`, `/orders`, `/inspections`, `/customers`, `/vehicles`, `/team` | Oficina |
 | `/customer` | Área do cliente |
 | `/track/[token]` | Link do QR code |
+| `/track/[token]/quote` | Orçamento enviado ao cliente, com aprovação e PDF |
 
 Os endereços antigos (`/entrar`, `/cliente/entrar`, `/painel`, `/os/...`) redirecionam em `next.config.ts`.
 

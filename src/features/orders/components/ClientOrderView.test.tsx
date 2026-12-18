@@ -11,6 +11,8 @@ const order = (status: ClientOrder['status'], finishedAt: string | null = null) 
     mileageKm: 15000,
     createdAt: '2026-12-01T12:00:00Z',
     finishedAt,
+    customerFirstName: 'João',
+    quote: { revision: 0, approvedAt: null, approvedBy: null },
     vehicle: { plate: 'TST1E23', brand: 'Fiat', model: 'Pulse', year: 2024 },
     entries: [],
     items: [],
